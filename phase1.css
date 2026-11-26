@@ -329,6 +329,9 @@
 .phase1-response-dialog-body .phase1-response-lead{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
 .phase1-response-dialog-body .phase1-response-reason[hidden],.phase1-response-dialog-body [hidden]{display:none!important}
 .phase1-response-costs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.phase1-repair-asset-outcome{display:grid;gap:10px;padding:13px;border:1px solid #d7e6e2;border-radius:12px;background:#f5faf9}
+.phase1-repair-asset-outcome h3{margin:0;font-size:13px}
+.phase1-repair-asset-outcome>p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
 .phase1-response-dialog-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;padding:12px 19px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e8efed;background:#fff}
 .phase1-response-dialog-foot .btn{min-height:44px}
 .phase1-response-assignee-picker{border:1px solid #dce7e4;border-radius:12px;background:#fbfdfc}

@@ -503,6 +503,8 @@
     }
     const original = JSON.parse(JSON.stringify(report));
     const oldStatus = String(report.status || "");
+    const oldAssets = db.assets.map(function (asset) { return Object.assign({}, asset); });
+    const oldTransactions = db.assetTransactions.slice();
     const names = chosen.map(function (user) { return String(user.display_name || user.username); });
     report.executorIds = chosen.map(function (user) { return String(user.profile_id); });
     report.pj = names[0];
@@ -510,6 +512,7 @@
     const targetDate = actionElement.getAttribute("data-target-date");
     if (targetDate !== null) report.targetDate = targetDate;
     if (oldStatus === "ANTREAN") report.status = "DITUGASKAN";
+    if (isRepairReportCategory(report) && relatedAssetForReport(report)) syncRelatedReportAsset(report, { status: "Dalam perbaikan", condition: "Rusak" });
     report.updatedAt = nowIso();
     activity(report, oldStatus === "ANTREAN" ? "Penanggung jawab ditetapkan: " + names.join(", ") + "." : "Penanggung jawab diperbarui: " + names.join(", ") + ".", true);
     if (report.status !== oldStatus) {
@@ -520,6 +523,8 @@
     if (!saveDb()) {
       Object.keys(report).forEach(function (key) { delete report[key]; });
       Object.assign(report, original);
+      db.assets = oldAssets;
+      db.assetTransactions = oldTransactions;
       return false;
     }
     clearTimeout(sharedSyncTimer);
@@ -528,6 +533,8 @@
     if (!committed) {
       Object.keys(report).forEach(function (key) { delete report[key]; });
       Object.assign(report, original);
+      db.assets = oldAssets;
+      db.assetTransactions = oldTransactions;
       saveLocalDb();
       toast("Penugasan belum tersinkron. Data tiket dipulihkan di perangkat ini.");
       refreshDetail();
@@ -1570,6 +1577,17 @@
     return '<details class="phase1-response-assignee-picker" id="phase1ResponseAssigneePicker"><summary>' + (phase1ResponseSelectedIds.size ? phase1ResponseSelectedIds.size + " akun dipilih" : "Pilih akun pelaksana") + '</summary><div class="phase1-response-assignee-body"><p class="small-note">' + esc(loadingNote) + '</p><label class="phase1-assignee-search"><span class="sr-only">Cari akun pelaksana</span><input id="phase1ResponseAssigneeSearch" type="search" placeholder="Cari nama, username, atau unit…" autocomplete="off"></label><div id="phase1ResponseAssigneeList" class="phase1-assignee-list" aria-label="Daftar akun pelaksana">' + phase1AssigneeRows(phase1ResponseSelectedIds, "", "phase1ResponseExecutorIds") + '</div><p id="phase1ResponseAssigneeCount" class="small-note">' + (phase1ResponseSelectedIds.size ? phase1ResponseSelectedIds.size + " akun dipilih." : "Pilih minimal satu akun aktif.") + '</p></div></details><div class="field"><label for="phase1ResponseTargetDate">Target penyelesaian <span class="small-note">(opsional)</span></label><input id="phase1ResponseTargetDate" type="date" value="' + esc(String(report.targetDate || '').slice(0, 10)) + '"></div><span class="phase1-response-submit-state" data-submit-disabled="' + (submitDisabled ? "true" : "false") + '"></span>';
   }
 
+  function phase1RepairAssetOutcomeFields(report) {
+    if (!isRepairReportCategory(report) || !relatedAssetForReport(report)) return "";
+    const conditionOptions = ASSET_CONDITIONS.map(function (condition) {
+      return '<option value="' + esc(condition) + '" ' + (report.assetConditionAfter === condition ? "selected" : "") + '>' + esc(condition) + '</option>';
+    }).join("");
+    const statusOptions = ASSET_STATUSES.map(function (status) {
+      return '<option value="' + esc(status) + '" ' + (report.assetStatusAfter === status ? "selected" : "") + '>' + esc(status) + '</option>';
+    }).join("");
+    return '<section class="phase1-repair-asset-outcome"><h3>Perbarui aset terkait</h3><p>Pilih kondisi fisik dan status penggunaan setelah tindakan. Perubahan akan masuk ke riwayat aset.</p><div class="field"><label for="phase1RepairAssetCondition">Kondisi fisik setelah tindakan <span aria-hidden="true">*</span></label><select id="phase1RepairAssetCondition" required><option value="">Pilih kondisi</option>' + conditionOptions + '</select></div><div class="field"><label for="phase1RepairAssetStatus">Status penggunaan setelah tindakan <span aria-hidden="true">*</span></label><select id="phase1RepairAssetStatus" required><option value="">Pilih status</option>' + statusOptions + '</select></div></section>';
+  }
+
   function phase1ResponseDialogMarkup(report, stage) {
     const id = esc(report.id);
     let fields = "";
@@ -1587,7 +1605,7 @@
       title = "Catat hasil pekerjaan";
       const existingWorkPhotos = (Array.isArray(report.photos) ? report.photos : []).filter(function (photo) { return photo && photo.kind === "hasil"; }).length;
       const repairNeedsPhoto = String(report.category || "").toLocaleLowerCase("id-ID") === "perbaikan";
-      fields = '<p class="phase1-response-lead">Catat tindakan dan biaya sebelum menandai tiket selesai.</p><div class="field"><label for="phase1ResponseResult">Hasil / tindakan <span aria-hidden="true">*</span></label><textarea id="phase1ResponseResult" name="result" maxlength="1800" required placeholder="Tuliskan tindakan dan hasil yang sudah diperiksa.">' + esc(report.result || "") + '</textarea></div><div class="form-grid phase1-response-costs"><div class="field"><label for="phase1ResponseMaterial">Biaya bahan (Rp)</label><input id="phase1ResponseMaterial" name="materialCost" type="number" min="0" step="1" value="' + esc(Number(report.materialCost || 0)) + '"></div><div class="field"><label for="phase1ResponseService">Biaya jasa (Rp)</label><input id="phase1ResponseService" name="serviceCost" type="number" min="0" step="1" value="' + esc(Number(report.serviceCost || 0)) + '"></div></div>' + reportAssetUsageFields(report) + '<div class="field phase1-response-photos"><label for="workPhotos">Foto hasil ' + (repairNeedsPhoto ? '<span class="badge danger">Wajib untuk Perbaikan</span>' : '<span class="small-note">(opsional)</span>') + '</label><label class="photo-pick-button">📷 Pilih / Ambil foto hasil<input id="workPhotos" type="file" accept="image/*" multiple aria-describedby="phase1ResponsePhotoHelp"></label><p class="small-note" id="phase1ResponsePhotoHelp">Maksimal 3 foto. ' + (existingWorkPhotos ? existingWorkPhotos + " foto hasil sudah tersimpan." : "") + (repairNeedsPhoto ? " Unggah minimal satu foto hasil untuk laporan Perbaikan." : "") + '</p><div id="workPhotoHelper" class="helper">' + existingWorkPhotos + '/3 foto tersimpan.</div><div id="workPhotoPreview" class="photo-preview-grid"></div><button type="button" data-action="saveWorkPhotos" data-id="' + id + '" hidden></button></div>';
+      fields = '<p class="phase1-response-lead">Catat tindakan dan biaya sebelum menandai tiket selesai.</p><div class="field"><label for="phase1ResponseResult">Hasil / tindakan <span aria-hidden="true">*</span></label><textarea id="phase1ResponseResult" name="result" maxlength="1800" required placeholder="Tuliskan tindakan dan hasil yang sudah diperiksa.">' + esc(report.result || "") + '</textarea></div><div class="form-grid phase1-response-costs"><div class="field"><label for="phase1ResponseMaterial">Biaya bahan (Rp)</label><input id="phase1ResponseMaterial" name="materialCost" type="number" min="0" step="1" value="' + esc(Number(report.materialCost || 0)) + '"></div><div class="field"><label for="phase1ResponseService">Biaya jasa (Rp)</label><input id="phase1ResponseService" name="serviceCost" type="number" min="0" step="1" value="' + esc(Number(report.serviceCost || 0)) + '"></div></div>' + phase1RepairAssetOutcomeFields(report) + reportAssetUsageFields(report) + '<div class="field phase1-response-photos"><label for="workPhotos">Foto hasil ' + (repairNeedsPhoto ? '<span class="badge danger">Wajib untuk Perbaikan</span>' : '<span class="small-note">(opsional)</span>') + '</label><label class="photo-pick-button">📷 Pilih / Ambil foto hasil<input id="workPhotos" type="file" accept="image/*" multiple aria-describedby="phase1ResponsePhotoHelp"></label><p class="small-note" id="phase1ResponsePhotoHelp">Maksimal 3 foto. ' + (existingWorkPhotos ? existingWorkPhotos + " foto hasil sudah tersimpan." : "") + (repairNeedsPhoto ? " Unggah minimal satu foto hasil untuk laporan Perbaikan." : "") + '</p><div id="workPhotoHelper" class="helper">' + existingWorkPhotos + '/3 foto tersimpan.</div><div id="workPhotoPreview" class="photo-preview-grid"></div><button type="button" data-action="saveWorkPhotos" data-id="' + id + '" hidden></button></div>';
       submitLabel = "Simpan & tandai selesai";
     }
     const disabled = stage === 2 && (!phase1AssignableLoaded || !!phase1AssignableError || !phase1ResponseSelectedIds.size);
@@ -1743,6 +1761,7 @@
         report.approvalStatus = "TIDAK_DIPERLUKAN";
         report.status = "ANTREAN";
         report.deferReason = "";
+        if (isRepairReportCategory(report) && relatedAssetForReport(report)) syncRelatedReportAsset(report, { status: "Rusak", condition: "Rusak" });
         activity(report, "Laporan diverifikasi dan masuk antrean penanganan.", true);
       } else if (decision === "defer") {
         report.previousStatus = previousStatus;
@@ -1777,6 +1796,19 @@
         if (photoPicker) photoPicker.focus();
         return;
       }
+      if (isRepairReportCategory(report) && relatedAssetForReport(report)) {
+        const finalCondition = (document.getElementById("phase1RepairAssetCondition") || {}).value || "";
+        const finalStatus = (document.getElementById("phase1RepairAssetStatus") || {}).value || "";
+        if (!ASSET_CONDITIONS.includes(finalCondition) || !ASSET_STATUSES.includes(finalStatus)) {
+          toast("Pilih kondisi dan status penggunaan aset setelah tindakan.");
+          if (!finalCondition) (document.getElementById("phase1RepairAssetCondition") || {}).focus();
+          else (document.getElementById("phase1RepairAssetStatus") || {}).focus();
+          if (button) { button.disabled = false; button.textContent = "Simpan & tandai selesai"; }
+          return;
+        }
+        report.assetConditionAfter = finalCondition;
+        report.assetStatusAfter = finalStatus;
+      }
       const usageSelect = document.getElementById("assetUseId");
       const usageQuantity = document.getElementById("assetUseQuantity");
       const usageNote = document.getElementById("assetUseNote");
@@ -1796,6 +1828,7 @@
       if (!report.startedAt) report.startedAt = nowIso();
       report.completedAt = nowIso();
       report.status = "SELESAI";
+      if (isRepairReportCategory(report) && relatedAssetForReport(report)) syncRelatedReportAsset(report, { status: report.assetStatusAfter, condition: report.assetConditionAfter });
       if (isProcurementCategory(report.category) && !syncProcurementAsset(report)) {
         phase1RestoreResponse(report, original, oldAssets, oldTransactions, oldExclusions);
         toast("Stok pengadaan gagal dicatat. Periksa data barang dan stok yang sudah terpakai.");

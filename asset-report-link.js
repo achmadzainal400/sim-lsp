@@ -47,22 +47,7 @@
   var saveReportEditsBase=saveReportEdits;
   saveReportEdits=function(form){
     if(!assertRelatedAsset(form))return;
-    var report=getReport(form.getAttribute("data-id"));
-    if(!report)return;
-    var next=formRelatedValue(form),prior=String(report.relatedAssetId||"");
-    if(next===prior)return saveReportEditsBase(form);
-    var selected=next?db.assets.find(function(asset){return String(asset.id)===next;}):null;
-    var priorReport=JSON.parse(JSON.stringify(report));
-    report.relatedAssetId=next;
-    activity(report,next?"Aset terkait ditetapkan menjadi "+(selected&&selected.name||"aset terpilih")+".":"Tautan aset terkait dilepas.",true);
-    saveReportEditsBase(form);
-    if(!saveDb()){
-      Object.keys(report).forEach(function(key){delete report[key];});
-      Object.assign(report,priorReport);
-      return;
-    }
-    toast(next?"Aset terkait berhasil ditautkan ke laporan.":"Tautan aset terkait dilepas.");
-    refreshDetail();
+    return saveReportEditsBase(form);
   };
   var renderDetailBase=renderDetail;
   renderDetail=function(report){
