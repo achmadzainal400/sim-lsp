@@ -2,6 +2,12 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 30 November 2026 — Validasi aturan kerja
+
+- Menambahkan `AGENTS.md` agar sesi Codex yang membuka root repo diperintahkan membaca empat dokumen fondasi.
+- Uji meja retrospektif memakai rilis v1.6.23: aturan Preservation memeriksa checkout bersih; Release Protocol membedakan push, workflow, dan situs terverifikasi; Regression Protocol mengharuskan cek desktop fullscreen/windowed dan ponsel.
+- Hasil: aturan akan menandai verifikasi visual yang tertinggal dan mencegah menyebut situs terkonfirmasi hanya dari keberhasilan push. Ini simulasi berbasis catatan, bukan uji observasi baru pada browser/perangkat.
+
 ## 29 November 2026 — v1.6.23 dan Git Safety Check
 
 - Git Safety Check: branch `main`, HEAD `d03e2a5`, upstream `origin/main`, selisih upstream `0 0`, working tree bersih, `git diff --check` bersih, stash kosong.
