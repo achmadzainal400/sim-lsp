@@ -2233,6 +2233,109 @@
     if (appSession) void phase1RefreshNotifications();
   });
 
+  function phase1CameraImage(file) {
+    return new Promise(function (resolve, reject) {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = function () {
+        URL.revokeObjectURL(url);
+        resolve(image);
+      };
+      image.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("Foto tidak dapat dibuka pada perangkat ini. Coba ambil ulang sebagai JPG."));
+      };
+      image.src = url;
+    });
+  }
+
+  async function phase1NormalizeCameraPhoto(file) {
+    const type = String(file && file.type || "").toLowerCase();
+    if (["image/jpeg", "image/png", "image/webp"].includes(type)) return file;
+    if (!["image/heic", "image/heif"].includes(type)) throw new Error("Gunakan foto JPG, PNG, WebP, atau HEIC/HEIF.");
+    const image = await phase1CameraImage(file);
+    const scale = Math.min(1, 1200 / Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round((image.naturalWidth || image.width) * scale));
+    canvas.height = Math.max(1, Math.round((image.naturalHeight || image.height) * scale));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("Peramban tidak dapat mengolah foto.");
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(function (resolve) { canvas.toBlob(resolve, "image/jpeg", 0.9); });
+    canvas.width = 0;
+    canvas.height = 0;
+    if (!blob) throw new Error("Konversi foto gagal. Coba ambil ulang sebagai JPG.");
+    return new File([blob], String(file.name || "foto").replace(/[.][^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+  }
+
+  function phase1AddCameraControl(targetId, cameraId, cameraText, galleryText) {
+    const target = document.getElementById(targetId);
+    if (!target || document.getElementById(cameraId)) return;
+    const galleryLabel = target.closest("label");
+    if (!galleryLabel) return;
+    const galleryTextNode = Array.from(galleryLabel.childNodes).find(function (node) { return node.nodeType === Node.TEXT_NODE; });
+    if (galleryTextNode) galleryTextNode.nodeValue = galleryText;
+    const cameraLabel = document.createElement("label");
+    cameraLabel.className = "photo-pick-button";
+    cameraLabel.append(document.createTextNode(cameraText));
+    const cameraInput = document.createElement("input");
+    cameraInput.id = cameraId;
+    cameraInput.type = "file";
+    cameraInput.accept = "image/*";
+    cameraInput.setAttribute("capture", "environment");
+    cameraInput.setAttribute("aria-describedby", target.getAttribute("aria-describedby") || "");
+    cameraLabel.append(cameraInput);
+    galleryLabel.before(cameraLabel);
+    target.addEventListener("change", function (event) {
+      if (target.dataset.phase1PhotoNormalized === "true") {
+        delete target.dataset.phase1PhotoNormalized;
+        return;
+      }
+      const files = Array.from(target.files || []);
+      if (!files.some(function (file) { return ["image/heic", "image/heif"].includes(String(file.type || "").toLowerCase()); })) return;
+      event.stopImmediatePropagation();
+      target.value = "";
+      target.disabled = true;
+      Promise.all(files.map(phase1NormalizeCameraPhoto)).then(function (normalized) {
+        const transfer = new DataTransfer();
+        normalized.forEach(function (file) { transfer.items.add(file); });
+        target.files = transfer.files;
+        target.dataset.phase1PhotoNormalized = "true";
+        target.disabled = false;
+        target.dispatchEvent(new Event("change", { bubbles: true }));
+      }).catch(function (error) {
+        target.disabled = false;
+        toast(error && error.message || "Foto gagal diproses.");
+      });
+    }, true);
+    cameraInput.addEventListener("change", function () {
+      const file = cameraInput.files && cameraInput.files[0];
+      cameraInput.value = "";
+      if (!file) return;
+      cameraInput.disabled = true;
+      phase1NormalizeCameraPhoto(file).then(function (normalized) {
+        const transfer = new DataTransfer();
+        transfer.items.add(normalized);
+        target.files = transfer.files;
+        target.dispatchEvent(new Event("change", { bubbles: true }));
+      }).catch(function (error) {
+        toast(error && error.message || "Foto dari kamera gagal diproses.");
+      }).finally(function () {
+        cameraInput.disabled = false;
+      });
+    });
+  }
+
+  function phase1InstallCameraControls() {
+    phase1AddCameraControl("reportPhotos", "reportCamera", "📷 Ambil foto", "🖼️ Pilih dari HP");
+    phase1AddCameraControl("workPhotos", "workCamera", "📷 Ambil foto hasil", "🖼️ Pilih dari HP");
+  }
+
+  phase1InstallCameraControls();
+  new MutationObserver(phase1InstallCameraControls).observe(document.body, { childList: true, subtree: true });
+
   if (appSession && userProfile) {
     phase1StartNotificationPolling();
     if (isManager()) void phase1LoadAssignableUsers(false);
