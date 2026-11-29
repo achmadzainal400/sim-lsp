@@ -2270,6 +2270,131 @@
     return new File([blob], String(file.name || "foto").replace(/[.][^.]+$/, "") + ".jpg", { type: "image/jpeg" });
   }
 
+  let phase1CameraDialog = null;
+  let phase1CameraStream = null;
+  let phase1CameraTargetId = "";
+  let phase1CameraOpening = false;
+  let phase1CameraCaptureBusy = false;
+
+  function phase1StopInlineCamera() {
+    if (phase1CameraStream) {
+      phase1CameraStream.getTracks().forEach(function (track) { track.stop(); });
+      phase1CameraStream = null;
+    }
+    const video = phase1CameraDialog && phase1CameraDialog.querySelector("video");
+    if (video) video.srcObject = null;
+  }
+
+  function phase1GetCameraDialog() {
+    if (phase1CameraDialog) return phase1CameraDialog;
+    const dialog = document.createElement("dialog");
+    dialog.className = "phase1-camera-dialog";
+    dialog.setAttribute("aria-labelledby", "phase1CameraTitle");
+    dialog.innerHTML = '<header class="phase1-camera-head"><div><small>KAMERA SIM-LSP</small><h2 id="phase1CameraTitle">Ambil foto</h2></div><button class="icon-btn" type="button" data-camera-close aria-label="Tutup kamera">×</button></header><div class="phase1-camera-body"><video autoplay muted playsinline aria-label="Pratinjau kamera belakang"></video><p class="small-note" data-camera-status role="status" aria-live="polite">Meminta akses kamera…</p></div><footer class="phase1-camera-foot"><button class="btn secondary" type="button" data-camera-close>Batal</button><button class="btn" type="button" data-camera-capture disabled>Ambil foto</button></footer>';
+    document.body.appendChild(dialog);
+    dialog.addEventListener("close", phase1StopInlineCamera);
+    dialog.addEventListener("click", function (event) {
+      if (event.target.closest("[data-camera-close]")) {
+        dialog.close();
+        return;
+      }
+      if (event.target.closest("[data-camera-capture]")) void phase1CaptureInlinePhoto();
+    });
+    phase1CameraDialog = dialog;
+    return dialog;
+  }
+
+  async function phase1OpenInlineCamera(targetId, fallbackInput) {
+    const mediaDevices = navigator.mediaDevices;
+    if (!window.isSecureContext || !mediaDevices || typeof mediaDevices.getUserMedia !== "function") {
+      fallbackInput.click();
+      return;
+    }
+    if (phase1CameraOpening || phase1CameraStream) return;
+    const dialog = phase1GetCameraDialog();
+    const video = dialog.querySelector("video");
+    const status = dialog.querySelector("[data-camera-status]");
+    const capture = dialog.querySelector("[data-camera-capture]");
+    phase1CameraTargetId = targetId;
+    capture.disabled = true;
+    status.textContent = "Meminta akses kamera…";
+    if (!dialog.open) dialog.showModal();
+    phase1CameraOpening = true;
+    try {
+      phase1CameraStream = await mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1280 },
+          height: { ideal: 960 }
+        }
+      });
+      if (!dialog.open) {
+        phase1StopInlineCamera();
+        return;
+      }
+      video.srcObject = phase1CameraStream;
+      await video.play();
+      capture.disabled = false;
+      status.textContent = "Arahkan kamera ke objek, lalu tekan Ambil foto.";
+    } catch (error) {
+      phase1StopInlineCamera();
+      status.textContent = error && error.name === "NotAllowedError"
+        ? "Izin kamera belum diberikan. Izinkan kamera atau gunakan Pilih dari HP."
+        : "Kamera tidak dapat dibuka. Coba lagi atau gunakan Pilih dari HP.";
+    } finally {
+      phase1CameraOpening = false;
+    }
+  }
+
+  async function phase1CaptureInlinePhoto() {
+    const dialog = phase1CameraDialog;
+    const video = dialog && dialog.querySelector("video");
+    const status = dialog && dialog.querySelector("[data-camera-status]");
+    const capture = dialog && dialog.querySelector("[data-camera-capture]");
+    if (phase1CameraCaptureBusy) return;
+    if (!video || !video.videoWidth || !video.videoHeight || !phase1CameraStream) {
+      if (status) status.textContent = "Kamera belum siap. Tunggu pratinjau kamera lalu coba lagi.";
+      return;
+    }
+    phase1CameraCaptureBusy = true;
+    capture.disabled = true;
+    status.textContent = "Menyiapkan foto…";
+    const scale = Math.min(1, 1200 / video.videoWidth, 1200 / video.videoHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) {
+      canvas.width = 0;
+      canvas.height = 0;
+      capture.disabled = false;
+      phase1CameraCaptureBusy = false;
+      status.textContent = "Peramban tidak dapat memproses foto. Coba Pilih dari HP.";
+      return;
+    }
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    try {
+      const blob = await new Promise(function (resolve) { canvas.toBlob(resolve, "image/jpeg", 0.86); });
+      if (!blob) throw new Error("Foto kamera tidak berhasil disiapkan.");
+      const file = new File([blob], "foto-kamera.jpg", { type: "image/jpeg" });
+      const targetId = phase1CameraTargetId;
+      phase1StopInlineCamera();
+      dialog.close();
+      const handler = targetId === "reportPhotos" ? window.handleReportPhotosChange : window.handleWorkPhotosChange;
+      if (typeof handler !== "function") throw new Error("Form foto belum siap. Muat ulang lalu coba lagi.");
+      await handler({ files: [file], value: "", disabled: false });
+    } catch (error) {
+      capture.disabled = false;
+      if (dialog.open && status) status.textContent = error && error.message || "Foto kamera gagal diproses.";
+      else toast(error && error.message || "Foto kamera gagal diproses.");
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+      phase1CameraCaptureBusy = false;
+    }
+  }
+
   function phase1AddCameraControl(targetId, cameraId, cameraText, galleryText) {
     const target = document.getElementById(targetId);
     if (!target || document.getElementById(cameraId)) return;
@@ -2277,17 +2402,16 @@
     if (!galleryLabel) return;
     const galleryTextNode = Array.from(galleryLabel.childNodes).find(function (node) { return node.nodeType === Node.TEXT_NODE; });
     if (galleryTextNode) galleryTextNode.nodeValue = galleryText;
-    const cameraLabel = document.createElement("label");
-    cameraLabel.className = "photo-pick-button";
-    cameraLabel.append(document.createTextNode(cameraText));
-    const cameraInput = document.createElement("input");
-    cameraInput.id = cameraId;
-    cameraInput.type = "file";
-    cameraInput.accept = "image/*";
-    cameraInput.setAttribute("capture", "environment");
-    cameraInput.setAttribute("aria-describedby", target.getAttribute("aria-describedby") || "");
-    cameraLabel.append(cameraInput);
-    galleryLabel.before(cameraLabel);
+    const cameraButton = document.createElement("button");
+    cameraButton.type = "button";
+    cameraButton.id = cameraId;
+    cameraButton.className = "photo-pick-button phase1-camera-button";
+    cameraButton.textContent = cameraText;
+    cameraButton.setAttribute("aria-describedby", target.getAttribute("aria-describedby") || "");
+    galleryLabel.before(cameraButton);
+    cameraButton.addEventListener("click", function () {
+      void phase1OpenInlineCamera(targetId, target);
+    });
     target.addEventListener("change", function (event) {
       if (target.dataset.phase1PhotoNormalized === "true") {
         delete target.dataset.phase1PhotoNormalized;
@@ -2310,22 +2434,6 @@
         toast(error && error.message || "Foto gagal diproses.");
       });
     }, true);
-    cameraInput.addEventListener("change", function () {
-      const file = cameraInput.files && cameraInput.files[0];
-      cameraInput.value = "";
-      if (!file) return;
-      cameraInput.disabled = true;
-      phase1NormalizeCameraPhoto(file).then(function (normalized) {
-        const transfer = new DataTransfer();
-        transfer.items.add(normalized);
-        target.files = transfer.files;
-        target.dispatchEvent(new Event("change", { bubbles: true }));
-      }).catch(function (error) {
-        toast(error && error.message || "Foto dari kamera gagal diproses.");
-      }).finally(function () {
-        cameraInput.disabled = false;
-      });
-    });
   }
 
   function phase1InstallCameraControls() {

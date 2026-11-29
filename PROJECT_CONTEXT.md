@@ -12,7 +12,7 @@ SIM-LSP adalah aplikasi Sarana Prasarana Madrasah Darul Falah untuk pelaporan, a
 - **Hosting:** GitHub Pages. Workflow `.github/workflows/deploy-pages.yml` dipicu push ke `main`.
 - **Backend bersama:** Supabase Auth, PostgreSQL, RPC, Storage, dan Edge Functions. Migrasi SQL berada di `supabase/migrations/`; skrip operasional di `supabase/sql/`.
 - **Layanan terhubung:** Google Drive untuk backup; Firebase Cloud Messaging dan Web Push untuk notifikasi.
-- **Aset Android:** repo berisi `SIM-LSP-Android.apk`, tetapi source/build Android yang menghasilkan APK tidak ditemukan di repo.
+- **Android:** repo berisi `SIM-LSP-Android.apk`, tetapi source/build APK tidak disimpan di repo. Source TWA lokal yang ditemukan menunjukkan APK membuka konten web lewat Chrome, bukan WebView yang dikelola aplikasi.
 - **iOS:** konfigurasi atau source iOS tidak ditemukan di repo.
 
 `index.html` memuat Supabase JS dari jsDelivr; modul UI dan alur khusus tersebar di `phase1.js`, `report-merge.js`, `asset-report-link.js`, `report-suggestions.js`, dan `asset-usage-picker.js`. Modul browser memanggil Supabase Auth, RPC, dan Storage. Edge Functions menjadi perantara untuk operasi server seperti kelola akun, Drive backup, serta pengiriman notifikasi.
@@ -30,7 +30,8 @@ SIM-LSP adalah aplikasi Sarana Prasarana Madrasah Darul Falah untuk pelaporan, a
 
 ## Status rilis yang tercatat
 
-- **Web v1.6.23**, commit `d03e2a5` (29 Nov 2026): perataan kolom antrean desktop lebar dan cache shell v37. Commit berada di `main` dan `origin/main`. Workflow deployment terkonfigurasi, tetapi tampilan situs publik setelah push belum diverifikasi dalam sesi ini.
+- **Web v1.6.24**, 30 Nov 2026: kandidat pembaruan kamera langsung di halaman untuk bukti laporan dan foto hasil kerja, dengan tangkapan dibatasi 1200 piksel. Verifikasi di APK Android fisik masih tertunda.
+- **Web v1.6.23**, commit `d03e2a5` (29 Nov 2026): perataan kolom antrean desktop lebar dan cache shell v37.
 - **Web v1.6.22**, commit `74575ec`: pilihan ambil foto/pilih dari perangkat dan pemrosesan HEIC/HEIF; catatan rilis ada di arsip November.
 - **APK:** README mencatat APK yang dibundel sebagai versionName 1.3, versionCode 4; konfigurasi/source pembentuk APK belum ditemukan.
 

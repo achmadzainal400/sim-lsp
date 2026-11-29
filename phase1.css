@@ -390,3 +390,18 @@
 @media(min-width:681px){.phase1-dashboard-info-controls{min-height:9px}}
 @media(max-width:760px){.phase1-dashboard-info-board .phase1-dashboard-info-card{padding:8px 10px}.phase1-dashboard-info-controls{margin-top:3px}}
 @media(prefers-reduced-motion:reduce){.phase1-dashboard-info-pagination i{transition:none}}
+
+.phase1-camera-button{font:inherit;min-height:46px;text-align:center}
+.phase1-camera-dialog{width:min(520px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:hidden;border:1px solid #b8d9d1;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 20px 60px #102c3a45}
+.phase1-camera-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.phase1-camera-dialog::backdrop{background:#102b35b8}
+.phase1-camera-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;border-bottom:1px solid #e8efed}
+.phase1-camera-head small{color:#0d706a;font-size:9px;font-weight:800;letter-spacing:.08em}
+.phase1-camera-head h2{margin:3px 0 0;font-size:17px}
+.phase1-camera-head .icon-btn{width:44px;height:44px;flex:none}
+.phase1-camera-body{display:grid;align-content:center;gap:10px;min-height:0;overflow:auto;padding:14px 17px}
+.phase1-camera-body video{display:block;width:100%;max-height:58dvh;aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:#102c3a}
+.phase1-camera-body .small-note{min-height:18px;margin:0;line-height:1.45}
+.phase1-camera-foot{display:flex;justify-content:flex-end;gap:9px;padding:11px 17px calc(11px + env(safe-area-inset-bottom));border-top:1px solid #e8efed;background:#fff}
+.phase1-camera-foot .btn{min-width:112px;min-height:46px}
+@media(max-width:520px){.phase1-camera-dialog{width:calc(100vw - 14px);max-height:calc(100dvh - 14px);border-radius:14px}.phase1-camera-head{padding:11px 12px}.phase1-camera-body{gap:8px;padding:10px 12px}.phase1-camera-body video{max-height:58dvh}.phase1-camera-foot{gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom))}.phase1-camera-foot .btn{min-width:0;min-height:48px;flex:1;padding-inline:9px}}

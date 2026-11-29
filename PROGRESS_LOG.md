@@ -8,6 +8,15 @@ Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entr
 - Uji meja retrospektif memakai rilis v1.6.23: aturan Preservation memeriksa checkout bersih; Release Protocol membedakan push, workflow, dan situs terverifikasi; Regression Protocol mengharuskan cek desktop fullscreen/windowed dan ponsel.
 - Hasil: aturan akan menandai verifikasi visual yang tertinggal dan mencegah menyebut situs terkonfirmasi hanya dari keberhasilan push. Ini simulasi berbasis catatan, bukan uji observasi baru pada browser/perangkat.
 
+## 30 November 2026 — Investigasi refresh setelah kamera
+
+- Gejala dilaporkan saat mengirim laporan Perbaikan: sesudah memotret dan mengonfirmasi, aplikasi refresh sebelum foto masuk.
+- Pembacaan kode memastikan foto sementara berada pada array `pendingReportPhotos` di memori; draf teks disimpan di `sessionStorage`, tetapi foto tidak dipulihkan setelah reload.
+- Tombol kamera dibuat dinamis di `phase1.js` memakai `capture="environment"`; setelah kamera mengembalikan file, kode menyalinnya ke input galeri melalui `DataTransfer` dan event `change` sintetis. Tidak ditemukan panggilan eksplisit `location.reload()` pada alur ini.
+- Pengguna mengonfirmasi menggunakan APK dan gejala sama pada foto hasil kerja Admin. Source APK menunjukkan Trusted Web Activity dari Android Browser Helper; halaman web dirender oleh browser Chrome.
+- Mitigasi v1.6.24 memakai kamera melalui `getUserMedia()` langsung di halaman untuk foto laporan dan hasil kerja. Tangkapan dibatasi 1200 piksel sisi terpanjang lalu masuk ke handler foto bersama.
+- Uji ulang pada APK fisik belum dilakukan. Perlu memeriksa izin kamera Chrome pada pemakaian pertama serta memastikan foto muncul di pratinjau tanpa halaman mulai ulang.
+
 ## 29 November 2026 — v1.6.23 dan Git Safety Check
 
 - Git Safety Check: branch `main`, HEAD `d03e2a5`, upstream `origin/main`, selisih upstream `0 0`, working tree bersih, `git diff --check` bersih, stash kosong.
