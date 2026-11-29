@@ -1,0 +1,22 @@
+# Bug Tracker SIM-LSP
+
+Status di bawah ini membedakan perubahan yang sudah masuk Git dari perilaku yang sudah diuji pada perangkat/situs. Prioritas: **P0** menghentikan layanan/risiko data serius; **P1** alur inti atau keamanan; **P2** gangguan penting dengan alternatif; **P3** perbaikan kualitas.
+
+| ID | Prioritas | Status | Ringkasan | Bukti / langkah berikutnya |
+|---|---|---|---|---|
+| SIM-023 | P2 | Implementasi masuk `main`; verifikasi visual tertunda | Kolom antrean desktop lebar tidak sejajar saat teks status berbeda panjang. | Commit `d03e2a5`, aturan grid desktop dan cache v37. Periksa situs pada layar desktop fullscreen serta windowed; pastikan ponsel tetap baik. |
+| SIM-022 | P1 | Perbaikan database tercatat diterapkan; uji pengguna tertunda | Kirim komentar gagal dengan `record "new" has no field "by"`. | Commit `2ad25d0`; arsip menyatakan migrasi Supabase diterapkan dan kegagalan notifikasi diisolasi. Uji kirim komentar dan notifikasi pada tiket uji. |
+| SIM-021 | P2 | Web v1.6.22; verifikasi Android nyata tertunda | Form foto sebelumnya hanya membuka galeri, dan sebagian upload gagal. | Commit `74575ec` mencatat pilihan kamera/galeri dan HEIC/HEIF. Uji kamera langsung, galeri, izin, ukuran/format, dan upload pada beberapa Android/browser. |
+| AUD-001 | P1 | Perlu audit handler, belum dinyatakan bug | Beberapa Edge Function mengatur `verify_jwt = false`. | `supabase/config.toml`; audit handler per fungsi untuk validasi token, identitas, dan peran. Jangan menyimpulkan celah hanya dari flag gateway. |
+| AUD-002 | P1 | Risiko yang perlu diuji | Konflik sinkronisasi atau cache lama berpotensi menimpa data baru. | Telusuri alur tulis/muat ulang di `index.html` dan `phase1.js`; uji dua sesi/perangkat dan kegagalan jaringan dengan data uji. |
+| AUD-003 | P1 | Proses rilis perlu dipastikan | SQL, Edge Functions, dan web memiliki alur deployment berbeda. | Cocokkan setiap perubahan dengan workflow terkait dan checklist pascarilis; pastikan status server dicatat terpisah dari status Git. |
+| AUD-004 | P2 | Fakta konfigurasi; keputusan diperlukan | Dependency Supabase browser memakai major range `@2` dari CDN; workflow CLI memakai `latest`. | `index.html`, `.github/workflows/deploy-supabase-functions.yml`. Tinjau strategi pin versi dan pembaruan terjadwal sebelum mengubahnya. |
+| AUD-005 | P2 | Batasan source | Repo memuat APK tetapi source/build Android tidak ditemukan. | README mencatat APK v1.3/versionCode 4. Tentukan repo/build reproducible dan tata kelola signing untuk rilis Android berikutnya. |
+| AUD-006 | P2 | Perlu penelusuran | Penanganan pesan error lintas layanan mungkin belum seragam. | Audit jalur kegagalan Auth, RPC, Storage, Drive, dan push; kumpulkan contoh error tanpa data sensitif. |
+
+## Aturan pembaruan
+
+- Gunakan ID stabil; jangan menghapus temuan selesai, ubah status menjadi **Selesai** dan tautkan commit/rilis.
+- Untuk bug baru, catat gejala, versi/perangkat/peran, langkah reproduksi, bukti, dampak, dan hasil verifikasi.
+- “Diperbaiki di kode” berbeda dari “terverifikasi pada layanan/perangkat”.
+- Jangan menempelkan sandi, token, foto privat, atau data pribadi ke tracker.

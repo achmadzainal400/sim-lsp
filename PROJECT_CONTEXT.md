@@ -1,0 +1,44 @@
+# Konteks Proyek SIM-LSP
+
+Dokumen ini menjadi ringkasan kerja untuk pengembang dan Codex. Perbarui saat arsitektur, aturan produk, atau status rilis berubah.
+
+## Tujuan dan pengguna
+
+SIM-LSP adalah aplikasi Sarana Prasarana Madrasah Darul Falah untuk pelaporan, antrean tindak lanjut, pengelolaan aset, informasi, dan pencadangan. Pengguna utama ialah Warga Madrasah, Sarpras/Admin, dan Pemilik Sistem. Ahmad Zainal Arifin adalah Pemilik Sistem.
+
+## Arsitektur yang ditemukan
+
+- **Web:** HTML, CSS, dan JavaScript tanpa bundler yang tercatat; PWA dengan `manifest.webmanifest` dan `sw.js`.
+- **Hosting:** GitHub Pages. Workflow `.github/workflows/deploy-pages.yml` dipicu push ke `main`.
+- **Backend bersama:** Supabase Auth, PostgreSQL, RPC, Storage, dan Edge Functions. Migrasi SQL berada di `supabase/migrations/`; skrip operasional di `supabase/sql/`.
+- **Layanan terhubung:** Google Drive untuk backup; Firebase Cloud Messaging dan Web Push untuk notifikasi.
+- **Aset Android:** repo berisi `SIM-LSP-Android.apk`, tetapi source/build Android yang menghasilkan APK tidak ditemukan di repo.
+- **iOS:** konfigurasi atau source iOS tidak ditemukan di repo.
+
+`index.html` memuat Supabase JS dari jsDelivr; modul UI dan alur khusus tersebar di `phase1.js`, `report-merge.js`, `asset-report-link.js`, `report-suggestions.js`, dan `asset-usage-picker.js`. Modul browser memanggil Supabase Auth, RPC, dan Storage. Edge Functions menjadi perantara untuk operasi server seperti kelola akun, Drive backup, serta pengiriman notifikasi.
+
+## Aturan produk yang wajib dijaga
+
+1. Peran Warga, Sarpras/Admin, dan Pemilik Sistem menentukan data dan operasi yang boleh dilihat/dijalankan. Informasi sensitif hanya untuk pengelola/pemilik sesuai kode dan kebijakan.
+2. Supabase adalah sumber data bersama. Hindari cache lokal lama menimpa data baru; perubahan penting perlu mempertimbangkan sinkronisasi dan pemulihan jika gagal.
+3. Laporan perbaikan hanya mengubah aset yang ditautkan secara eksplisit. Tiket tidak membuat aset otomatis. Kondisi/status aset mengikuti tahap verifikasi, pengerjaan, dan keputusan akhir Admin.
+4. Tiket pengadaan belum menambah inventaris sebelum hasil dicatat dan tiket diselesaikan. Edit pengadaan selesai harus menyelaraskan transaksi dan stok dengan aman.
+5. Lokasi/objek formulir berasal dari katalog resmi. Isian warga bukan saran global sampai diverifikasi pengelola.
+6. Laporan serupa tidak digabung otomatis. Kode tiket pelapor dipertahankan; perkembangan tiket induk diselaraskan ke peserta.
+7. Status, komentar relevan, alasan penundaan, dan alasan penolakan harus tersimpan dan ikut ekspor sesuai hak akses.
+8. UI harus nyaman di ponsel; tata letak desktop juga harus konsisten pada lebar layar besar.
+
+## Status rilis yang tercatat
+
+- **Web v1.6.23**, commit `d03e2a5` (29 Nov 2026): perataan kolom antrean desktop lebar dan cache shell v37. Commit berada di `main` dan `origin/main`. Workflow deployment terkonfigurasi, tetapi tampilan situs publik setelah push belum diverifikasi dalam sesi ini.
+- **Web v1.6.22**, commit `74575ec`: pilihan ambil foto/pilih dari perangkat dan pemrosesan HEIC/HEIF; catatan rilis ada di arsip November.
+- **APK:** README mencatat APK yang dibundel sebagai versionName 1.3, versionCode 4; konfigurasi/source pembentuk APK belum ditemukan.
+
+## Sumber kebenaran dokumentasi
+
+- Riwayat rilis: `CHANGELOG.md` dan `CHANGELOG-ARSIP/`.
+- Operasional admin: `PANDUAN-ADMIN-SIM-LSP.md` dan `PANDUAN-Backup-Google-Drive.md`.
+- Pemeriksaan regresi: `CHECKLIST-REGRESI-SIM-LSP.md`.
+- Temuan dan keputusan kerja: `BUG_TRACKER.md` serta `PROGRESS_LOG.md`.
+
+Jangan menyimpan sandi, token, private key, service account, atau nilai rahasia di dokumentasi maupun Git. Variabel/secret produksi dikelola melalui Supabase/GitHub secrets.
