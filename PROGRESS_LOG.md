@@ -15,7 +15,8 @@ Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entr
 - Tombol kamera dibuat dinamis di `phase1.js` memakai `capture="environment"`; setelah kamera mengembalikan file, kode menyalinnya ke input galeri melalui `DataTransfer` dan event `change` sintetis. Tidak ditemukan panggilan eksplisit `location.reload()` pada alur ini.
 - Pengguna mengonfirmasi menggunakan APK dan gejala sama pada foto hasil kerja Admin. Source APK menunjukkan Trusted Web Activity dari Android Browser Helper; halaman web dirender oleh browser Chrome.
 - Mitigasi v1.6.24 memakai kamera melalui `getUserMedia()` langsung di halaman untuk foto laporan dan hasil kerja. Tangkapan dibatasi 1200 piksel sisi terpanjang lalu masuk ke handler foto bersama.
-- Uji ulang pada APK fisik belum dilakukan. Perlu memeriksa izin kamera Chrome pada pemakaian pertama serta memastikan foto muncul di pratinjau tanpa halaman mulai ulang.
+- Commit `51f7c06` dikirim ke `main`. Pemeriksaan HTTP ke GitHub Pages mengonfirmasi versi web `1.6.24` dan cache shell `v38`.
+- Uji ulang pada APK fisik belum dilakukan. Perlu memeriksa izin kamera Chrome pada pemakaian pertama serta memastikan foto muncul di pratinjau tanpa halaman mulai ulang pada laporan dan hasil kerja.
 
 ## 29 November 2026 — v1.6.23 dan Git Safety Check
 

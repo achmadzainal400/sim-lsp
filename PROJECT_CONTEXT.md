@@ -30,7 +30,7 @@ SIM-LSP adalah aplikasi Sarana Prasarana Madrasah Darul Falah untuk pelaporan, a
 
 ## Status rilis yang tercatat
 
-- **Web v1.6.24**, 30 Nov 2026: kandidat pembaruan kamera langsung di halaman untuk bukti laporan dan foto hasil kerja, dengan tangkapan dibatasi 1200 piksel. Verifikasi di APK Android fisik masih tertunda.
+- **Web v1.6.24**, commit `51f7c06` (30 Nov 2026): kamera langsung di halaman untuk bukti laporan dan foto hasil kerja, dengan tangkapan dibatasi 1200 piksel. GitHub Pages merespons versi 1.6.24 dan cache shell v38; verifikasi alur di APK Android fisik masih tertunda.
 - **Web v1.6.23**, commit `d03e2a5` (29 Nov 2026): perataan kolom antrean desktop lebar dan cache shell v37.
 - **Web v1.6.22**, commit `74575ec`: pilihan ambil foto/pilih dari perangkat dan pemrosesan HEIC/HEIF; catatan rilis ada di arsip November.
 - **APK:** README mencatat APK yang dibundel sebagai versionName 1.3, versionCode 4; konfigurasi/source pembentuk APK belum ditemukan.
