@@ -180,6 +180,8 @@ body.mobile-drawer-open{overflow:hidden}*{box-sizing:border-box}html{scroll-beha
 <style id="phase1ResponsivePolish">
 .btn:not(.secondary):disabled{background:#526c70;color:#fff;border:1px solid #40595d;box-shadow:none;cursor:not-allowed;transform:none}
 body.mobile-drawer-open,html:has(body.mobile-drawer-open){overscroll-behavior:none}
+/* Shared desktop tracks keep ticket fields aligned when status text lengths differ. */
+@media(min-width:1001px){#reportList .report-row{grid-template-columns:minmax(0,1.05fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.15fr)}#reportList .report-row>*{min-width:0}}
 @media(max-width:680px){
   .identity-user,.identity .role-tag{display:none!important}
   #syncState{display:inline-flex!important;width:10px!important;min-width:10px!important;height:10px!important;padding:0!important;border:0!important;border-radius:50%!important;font-size:0!important;line-height:1!important;color:transparent!important;box-shadow:0 0 0 3px #26765320}
@@ -313,8 +315,9 @@ const SUPABASE_LEGACY_LOGIN_DOMAIN = "login.simlsp.invalid";
 let supabaseClient = null;
 let authIdentityReloadPending = false;
 const ONBOARDING_VERSION = 1;
-const APP_VERSION = "1.6.22";
+const APP_VERSION = "1.6.23";
 const CHANGELOG_ENTRIES = ["Form tambah aset kini lebih ringkas. Stok pengadaan dicatat setelah tiket selesai; kondisi, status, nama, dan lokasi aset mengikuti tiket perbaikan tertaut.","Ekspor Excel laporan dan rekap bulanan kini menyertakan alasan penundaan atau penolakan.","Pemilihan aset untuk hasil pekerjaan kini dapat dicari berdasarkan nama dan area.","Saran lokasi dan objek laporan kini dapat dicari dari bagian mana pun pada nama.","Pemberitahuan push status dan komentar laporan diperbaiki untuk pelapor, termasuk tiket yang digabung.","Peningkatan kestabilan sesi akun dan pemuatan data bersama.","Penyempurnaan perlindungan data akun dan laporan.","Perbaikan kenyamanan penggunaan aplikasi di ponsel dan komputer."];
+CHANGELOG_ENTRIES.unshift("Kolom antrean pada desktop lebar kini sejajar.");
 let appSession = null;
 let userProfile = null;
 let authReady = false;
