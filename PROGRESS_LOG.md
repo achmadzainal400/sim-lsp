@@ -9,7 +9,8 @@ Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entr
 - Mengubah logout ke cakupan `local`, menambahkan penanganan kegagalan serta fallback pembersihan sesi lokal, dan mengunci Supabase JS browser ke v2.120.0.
 - Cache service worker dinaikkan ke `simlsp-shell-v42`. Tidak ada perubahan schema, SQL, Edge Function, atau hak akses.
 - Pemeriksaan statis berhasil: tiga blok inline JavaScript terparse, `sw.js` lolos `node --check`, `git diff --check` bersih; CDN jsDelivr untuk v2.120.0 merespons HTTP 200.
-- Commit implementasi `de95114`. Pemeriksaan situs setelah publish dan uji logout langsung pada perangkat pengguna belum dilakukan.
+- Commit implementasi `de95114`; dokumentasi rilis pada `77a6374`. Pages run `46624687731` sukses; situs publik merespons HTTP 200 dengan v1.6.28, Supabase JS v2.120.0, dan cache v42.
+- Uji klik logout pada browser/APK pengguna dan memastikan sesi perangkat lain tetap aktif belum dilakukan.
 
 ## 1 Desember 2026 — Perbaikan navigasi dan kontras tema (v1.6.27)
 
