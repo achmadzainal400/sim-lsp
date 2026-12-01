@@ -386,14 +386,15 @@
 
   function applyActiveTheme() {
     const nodes = ensureStyleNodes();
-    ensureBackdropNode();
+    const backdrop = ensureBackdropNode();
     ensureTransitionNode();
     ensureRecoveryBar();
     const active = resolveActiveTheme();
     const root = document.documentElement;
     const builtInTheme = document.getElementById("simlspBuiltInThemeStylesheet");
 
-    if (builtInTheme) builtInTheme.disabled = active.scope !== "default";
+    if (builtInTheme) builtInTheme.disabled = active.scope === "safe";
+    if (backdrop) backdrop.style.display = active.scope === "safe" ? "none" : "block";
 
     if (nodes.customEl) {
       nodes.customEl.textContent = normalizeThemeCssForRuntime(active.css || "");
@@ -713,7 +714,7 @@
           : "Tema Bawaan Aplikasi: Modern Circuit 3D";
 
     const activeDetail = active.scope === "local"
-      ? "Aktif di perangkat ini (menimpa tema global/bawaan) · " + formatBytes(utf8ByteLength(active.css)) + (active.updatedAt ? " · " + safeDateText(active.updatedAt) : "")
+      ? "Aktif di perangkat ini (menimpa tema global; aturan lain mengikuti tema aplikasi) · " + formatBytes(utf8ByteLength(active.css)) + (active.updatedAt ? " · " + safeDateText(active.updatedAt) : "")
       : active.scope === "global"
         ? "Diterapkan oleh Admin (" + (active.updatedBy || "Sarpras/Admin") + ") · " + formatBytes(utf8ByteLength(active.css)) + (active.updatedAt ? " · " + safeDateText(active.updatedAt) : "")
         : active.scope === "safe"
@@ -723,7 +724,7 @@
     const localPanel =
       '<div class="theme-subpanel">' +
         '<h3>Tema Pribadi (Perangkat Ini)</h3>' +
-        '<p>Berlaku hanya di perangkat/browser ini dan menimpa tema global. Cocok untuk tampilan Android/iOS, font, sudut tombol/kartu, serta animasi Anda sendiri.</p>' +
+        '<p>Berlaku hanya di perangkat/browser ini dan menimpa tema global. CSS mengubah bagian yang ditulis; bagian lain tetap memakai tema aplikasi, termasuk efek latar dan transisi.</p>' +
         '<label class="theme-file-label">' +
           '<span>📤 Unggah file tema pribadi (.css)</span>' +
           '<input type="file" id="localThemeCssInput" accept=".css,text/css">' +
@@ -806,14 +807,14 @@
       '<section class="settings-group" id="themeCustomizerGroup">' +
         '<div class="settings-group-head">' +
           '<h2>Tema tampilan &amp; SFX</h2>' +
-          '<p>Terapkan tampilan gaya Android/iPhone dengan mengunggah file .css kustom (warna, font, radius, animasi, transisi, &amp; SFX).</p>' +
+          '<p>Unggah file .css untuk mengubah warna, font, radius, animasi, transisi, atau SFX. Bagian yang tidak diatur dalam file tetap mengikuti tema aplikasi.</p>' +
         '</div>' +
         '<div class="grid settings-grid">' +
           '<section class="card settings-card theme-settings-card" id="themeCustomizerCard">' +
             '<div class="theme-settings-head">' +
               '<div class="theme-settings-head-copy">' +
                 '<div class="stat-icon">🎨</div>' +
-                '<div><h2>Unggah Tema Kustom (.css)</h2><p>Gunakan CSS untuk mengubah seluruh tampilan, tipografi, sudut tombol/kartu, animasi bergerak, serta efek suara. Tekan <strong>Alt+Shift+T</strong> atau buka <code>?safe_theme=1</code> kapan saja untuk Mode Aman.</p></div>' +
+                '<div><h2>Unggah Tema Kustom (.css)</h2><p>Gunakan CSS sebagai lapisan gaya; aturan yang ditulis menimpa tema aplikasi, sedangkan efek bawaan tetap berjalan jika tidak ditimpa. Tekan <strong>Alt+Shift+T</strong> atau buka <code>?safe_theme=1</code> kapan saja untuk Mode Aman.</p></div>' +
               '</div>' +
               (safeMode ? '<button type="button" class="btn small" data-theme-safe-reset="1" data-action="themeExitSafeMode">Keluar Mode Aman</button>' : '<button type="button" class="btn secondary small" data-action="themeEnterSafeMode">Jeda Tema (Mode Aman)</button>') +
             '</div>' +

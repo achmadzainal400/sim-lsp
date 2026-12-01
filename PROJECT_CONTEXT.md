@@ -30,6 +30,7 @@ SIM-LSP adalah aplikasi Sarana Prasarana Madrasah Darul Falah untuk pelaporan, a
 
 ## Status rilis yang tercatat
 
+- **Kandidat lokal Web v1.6.30** (1 Des 2026): tema CSS unggahan menjadi lapisan atas tanpa mematikan Modern Circuit 3D; backdrop bawaan tetap tampil di luar Mode Aman. Perbaikan setelah pemeriksaan browser menemukan tema lokal aktif tidak memiliki keyframes efek. Belum dipublikasikan atau diuji visual.
 - **Web v1.6.29** (1 Des 2026, commit `e42aca7`): memperbaiki lapisan efek pintu, latar sirkuit, dan animasi kartu untuk tema bawaan/unggahan; Pages run `46628908564` sukses, situs mengirim v1.6.29/cache v43. Uji visual pengguna masih tertunda.
 - **Web v1.6.28** (1 Des 2026, commit implementasi `de95114`): logout dibatasi ke sesi perangkat saat ini, memiliki fallback lokal saat Auth gagal, dan memakai Supabase JS v2.120.0; cache shell `v42`. GitHub Pages run `46624687731` sukses dan versi/cache situs terverifikasi; uji logout pada perangkat pengguna masih perlu dicatat.
 - **Web v1.6.27** (1 Des 2026): urutan menu stabil, navigasi mempertahankan posisi scroll, dan teks ringkasan kondisi aset dikontraskan; perubahan frontend saja, cache shell `v41`.
