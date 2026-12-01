@@ -2,6 +2,14 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 1 Desember 2026 — Perbaikan logout (v1.6.28)
+
+- Gejala: tombol **Keluar** memutar bunyi klik, tetapi halaman tidak kembali ke login.
+- Diagnosis kode: handler tombol benar, tetapi logout memakai cakupan Supabase bawaan `global`, menunggu respons Auth sebelum mereset tampilan, dan tidak menangkap promise yang ditolak.
+- Mengubah logout ke cakupan `local`, menambahkan penanganan kegagalan serta fallback pembersihan sesi lokal, dan mengunci Supabase JS browser ke v2.120.0.
+- Cache service worker dinaikkan ke `simlsp-shell-v42`. Tidak ada perubahan schema, SQL, Edge Function, atau hak akses.
+- Pemeriksaan dan status deployment akan dicatat setelah perubahan dipublikasikan. Uji logout langsung pada perangkat pengguna belum dilakukan.
+
 ## 1 Desember 2026 — Perbaikan navigasi dan kontras tema (v1.6.27)
 
 - Menghapus aturan CSS yang mengacak urutan menu berdasarkan halaman.
