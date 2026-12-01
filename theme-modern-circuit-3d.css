@@ -94,7 +94,7 @@ body {
 }
 
 /* Pintu Kiri */
-#content.simlsp-view-enter::before {
+.simlsp-theme-transition.is-active::before {
   content: "";
   position: fixed;
   top: 0;
@@ -114,7 +114,7 @@ body {
 }
 
 /* Pintu Kanan */
-#content.simlsp-view-enter::after {
+.simlsp-theme-transition.is-active::after {
   content: "";
   position: fixed;
   top: 0;
@@ -299,6 +299,7 @@ body {
 .settings-card,
 .citizen-cta,
 .report-mini,
+.report-row,
 .asset-area-group {
   animation: cyberCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--simlsp-stagger, 0) * 40ms);

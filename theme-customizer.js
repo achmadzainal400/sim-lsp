@@ -370,6 +370,20 @@
     };
   }
 
+  function normalizeThemeCssForRuntime(css) {
+    let normalized = String(css || "")
+      .replace(/#content\s*\.simlsp-view-enter\s*:{1,2}before\b/gi, ".simlsp-theme-transition.is-active::before")
+      .replace(/#content\s*\.simlsp-view-enter\s*:{1,2}after\b/gi, ".simlsp-theme-transition.is-active::after");
+
+    const hasCircuitCardAnimation = /@keyframes\s+cyberCardIn\b/i.test(normalized);
+    const reportRowAlreadyAnimated = /(?:^|})\s*[^{}]*\.report-row[^{}]*\{[^{}]*\banimation(?:-name)?\s*:/i.test(normalized);
+    if (hasCircuitCardAnimation && !reportRowAlreadyAnimated) {
+      normalized += "\n\n/* Compatibility: animate queue rows with the Cyber Circuit card entrance. */\n" +
+        "#content .report-row{animation:cyberCardIn .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--simlsp-stagger,0)*40ms)}\n";
+    }
+    return normalized;
+  }
+
   function applyActiveTheme() {
     const nodes = ensureStyleNodes();
     ensureBackdropNode();
@@ -382,7 +396,7 @@
     if (builtInTheme) builtInTheme.disabled = active.scope !== "default";
 
     if (nodes.customEl) {
-      nodes.customEl.textContent = active.css || "";
+      nodes.customEl.textContent = normalizeThemeCssForRuntime(active.css || "");
     }
     if (active.scope === "local" || active.scope === "global") {
       root.setAttribute("data-simlsp-theme", "custom");

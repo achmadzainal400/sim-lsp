@@ -7,7 +7,7 @@
   --modal-radius:22px;
   --badge-radius:30px;
 }
-body{font-family:var(--font-sans)}
+body{font-family:var(--font-sans);isolation:isolate}
 .btn{border-radius:var(--btn-radius)}
 .stat-card,.card,.content-panel{border-radius:var(--card-radius)}
 .field input,.field select,.field textarea,.toolbar input,.toolbar select{border-radius:var(--input-radius)}
@@ -18,6 +18,7 @@ body{font-family:var(--font-sans)}
 }
 .simlsp-theme-backdrop{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .simlsp-theme-transition{display:none;position:fixed;inset:0;z-index:48;pointer-events:none;overflow:hidden}
+.simlsp-theme-transition.is-active{display:block}
 [data-simlsp-theme="custom"] .login-screen,.login-screen{position:relative;z-index:1}
 
 .theme-settings-card{grid-column:1/-1;display:grid;gap:14px}
