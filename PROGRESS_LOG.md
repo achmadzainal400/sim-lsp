@@ -2,6 +2,14 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 1 Desember 2026 — Kandidat Kelola Akun v1.6.32
+
+- Menambah kolom tanggal daftar dari `created_at`, pencarian nama akun, dan pilihan urutan terlama/terbaru pada `SIM-LSP-Daftar.html`.
+- Endpoint `simlsp-admin-accounts` untuk daftar akun sudah menyertakan `simlsp_profiles.created_at` dan memeriksa Pemilik Sistem; tidak ada perubahan Edge Function, API, SQL, atau Supabase.
+- Kontrol bertumpuk pada layar sempit; hasil tetap dalam tabel yang dapat digulir horizontal.
+- Kandidat menaikkan versi web ke `1.6.32` dan cache service worker ke `v46`.
+- Pemeriksaan kode statis dan `git diff --check` dilakukan. Pengujian interaksi belum dijalankan; verifikasi lokal dan deployment masih menunggu.
+
 ## 1 Desember 2026 — Pemulihan tampilan sebelum tema (v1.6.31)
 
 - Pengguna meminta kembali ke tampilan aman sebelum fitur tema. v1.6.24 adalah rilis terakhir sebelum tema; nomor itu tidak dipakai ulang agar pembaruan PWA tidak mundur.
