@@ -1,6 +1,6 @@
 # Menyiapkan backup SIM-LSP ke Google Drive
 
-Fungsi backup menyimpan JSON lengkap SIM-LSP, Excel laporan, Excel aset beserta riwayat stok, dan salinan semua foto bukti yang masih tersedia di Storage. Foto disimpan di subfolder `Foto-Bukti` dalam folder cadangan bertanggal; JSON menyertakan referensi file foto di Drive. Foto asli tetap berada di Storage Supabase. Hanya Sarpras/Admin yang dapat menyambungkan Drive, mengirim backup, dan melihat pemakaian Storage.
+Fungsi backup menyimpan JSON lengkap SIM-LSP, Excel laporan, Excel aset beserta riwayat stok, dan salinan semua foto bukti yang masih tersedia di Storage. Foto disimpan di subfolder `Foto-Bukti` dalam folder cadangan bertanggal; JSON menyertakan referensi file foto di Drive. Foto asli tetap berada di Storage Supabase. Bila ada metadata foto historis yang path Storage-nya sudah tidak valid, snapshot tetap dibuat: foto valid disalin dan JSON menyertakan `photoBackupWarnings` agar lampiran yang perlu ditinjau tidak tersembunyi. Hanya Sarpras/Admin yang dapat menyambungkan Drive, mengirim backup, dan melihat pemakaian Storage.
 
 ## 1. Siapkan Google Cloud
 

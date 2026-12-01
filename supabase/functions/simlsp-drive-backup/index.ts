@@ -349,26 +349,32 @@ async function uploadDriveFile(file: File, name: string, parentId: string, acces
 
 function collectBackupPhotos(backup: Record<string, any>) {
   const photos: Array<Record<string, any>> = [];
+  const issues: string[] = [];
   const seenPaths = new Set<string>();
   for (const report of backup.reports) {
     if (!Array.isArray(report.photos)) continue;
     const reportId = String(report.id || "");
+    const ticket = String(report.code || reportId || "tanpa kode").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "tanpa-kode";
     if (!/^[A-Za-z0-9_-]+$/.test(reportId)) {
-      throw new HttpError("ID laporan yang memiliki foto tidak valid. Periksa data laporan sebelum backup.", 400);
+      issues.push("Foto tiket " + ticket + " tidak dapat disalin karena ID laporan lama tidak valid; metadata foto tetap ada di JSON backup.");
+      continue;
     }
-    const ticket = String(report.code || reportId).normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || reportId;
     for (let index = 0; index < report.photos.length; index++) {
       const photo = report.photos[index];
       const path = String(photo?.path || "");
       if (!path || !/^reports\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.jpg$/.test(path) || !path.startsWith("reports/" + reportId + "/")) {
-        throw new HttpError("Lokasi foto pada tiket " + ticket + " tidak valid. Backup dibatalkan agar foto tidak terlewat.", 400);
+        issues.push("Foto tiket " + ticket + " nomor " + (index + 1) + " memakai lokasi Storage lama/tidak valid; metadata foto tetap ada di JSON backup.");
+        continue;
       }
-      if (seenPaths.has(path)) throw new HttpError("Ada lokasi foto ganda pada data laporan. Periksa tiket " + ticket + " sebelum backup.", 400);
+      if (seenPaths.has(path)) {
+        issues.push("Foto tiket " + ticket + " nomor " + (index + 1) + " memiliki lokasi Storage ganda; metadata foto tetap ada di JSON backup.");
+        continue;
+      }
       seenPaths.add(path);
       photos.push({ report, photo, path, ticket, index });
     }
   }
-  return photos;
+  return { photos, issues };
 }
 
 async function uploadReportPhotoToDrive(
@@ -469,13 +475,20 @@ async function uploadBackup(request: Request, service: ReturnType<typeof service
   }
   let backupData: Record<string, any>;
   let photos: Array<Record<string, any>>;
+  let photoIssues: string[];
   try {
     backupData = JSON.parse(await files[0].file.text());
   } catch (_) { throw new HttpError("File JSON cadangan tidak valid.", 400); }
   if (backupData?.app !== "SIM-LSP" || !Array.isArray(backupData?.reports) || !Array.isArray(backupData?.assets)) {
     throw new HttpError("Struktur JSON backup tidak sesuai.", 400);
   }
-  photos = collectBackupPhotos(backupData);
+  const photoCollection = collectBackupPhotos(backupData);
+  photos = photoCollection.photos;
+  photoIssues = photoCollection.issues;
+  if (photoIssues.length) {
+    backupData.photoBackupWarnings = photoIssues;
+    backupData.backupNote = "Foto bukti valid disalin ke subfolder Foto-Bukti. Metadata seluruh foto, termasuk lampiran lama yang tidak dapat disalin, tetap dicatat pada JSON backup.";
+  }
 
   const { data: connection, error: connectionError } = await service.from("simlsp_drive_connections")
     .select("refresh_token_ciphertext,refresh_token_iv,root_folder_id,backup_folder_id")
@@ -508,13 +521,13 @@ async function uploadBackup(request: Request, service: ReturnType<typeof service
       const photoFolderId = String(photoFolder.id || "");
       if (!photoFolderId) throw new HttpError("Folder foto bukti gagal dibuat di Google Drive.", 502);
       uploaded.push(...await uploadPhotosConcurrently(photos, service, photoFolderId, accessToken));
-      backupData.backupNote = "Foto bukti disertakan pada subfolder Foto-Bukti. Path Storage asli tetap dicatat sebagai metadata.";
-      const json = new File([JSON.stringify(backupData, null, 2)], files[0].file.name, { type: "application/json" });
-      if (json.size > MAX_FILE_BYTES || json.size + files.slice(1).reduce((sum, entry) => sum + entry.file.size, 0) > MAX_TOTAL_BYTES) {
-        throw new HttpError("Data JSON backup setelah ditambahkan referensi foto melebihi batas. Kurangi data laporan lalu ulangi backup.", 413);
-      }
-      files[0].file = json;
+      if (!photoIssues.length) backupData.backupNote = "Foto bukti disertakan pada subfolder Foto-Bukti. Path Storage asli tetap dicatat sebagai metadata.";
     }
+    const json = new File([JSON.stringify(backupData, null, 2)], files[0].file.name, { type: "application/json" });
+    if (json.size > MAX_FILE_BYTES || json.size + files.slice(1).reduce((sum, entry) => sum + entry.file.size, 0) > MAX_TOTAL_BYTES) {
+      throw new HttpError("Data JSON backup setelah ditambahkan referensi foto melebihi batas. Kurangi data laporan lalu ulangi backup.", 413);
+    }
+    files[0].file = json;
 
     for (const entry of [...files.slice(1), files[0]]) {
       const saved = await uploadDriveFile(entry.file, entry.name + "-" + stamp + entry.ext, backupSnapshotFolderId, accessToken);
@@ -526,6 +539,9 @@ async function uploadBackup(request: Request, service: ReturnType<typeof service
     const backupFileSummary = uploaded.filter((item) => item.kind === "data").map(({ name, size }) => ({ name, size }));
     if (photoUploads.length) backupFileSummary.push({ name: "Foto bukti (" + photoUploads.length + " foto)", size: photoUploads.reduce((sum, item) => sum + item.size, 0) });
     const savedAt = new Date().toISOString();
+    const photoWarning = photoIssues.length
+      ? photoIssues.slice(0, 3).join(" ") + (photoIssues.length > 3 ? " Ada " + (photoIssues.length - 3) + " lampiran lain dengan catatan serupa." : "")
+      : "";
     const { error: updateError } = await service.from("simlsp_drive_connections").update({
       last_backup_at: savedAt,
       last_backup_status: "sukses",
@@ -533,12 +549,12 @@ async function uploadBackup(request: Request, service: ReturnType<typeof service
       last_backup_folder_id: backupSnapshotFolderId,
       last_backup_size_bytes: totalBytes,
       last_backup_files: backupFileSummary,
-      last_backup_error: "",
+      last_backup_error: photoWarning,
       updated_at: savedAt,
     }).eq("user_id", userId);
     if (updateError) throw new HttpError("File berhasil masuk Drive, tetapi status backup gagal disimpan di SIM-LSP.", 500);
-    await recordBackupRun(service, { run_at: savedAt, source, status: "sukses", backup_name: snapshotName, folder_id: backupSnapshotFolderId, size_bytes: totalBytes, files: backupFileSummary, photo_count: photoUploads.length, error: "" });
-    return { ok: true, name: snapshotName, folderId: backupSnapshotFolderId, sizeBytes: totalBytes, photoCount: photoUploads.length, files: backupFileSummary };
+    await recordBackupRun(service, { run_at: savedAt, source, status: "sukses", backup_name: snapshotName, folder_id: backupSnapshotFolderId, size_bytes: totalBytes, files: backupFileSummary, photo_count: photoUploads.length, error: photoWarning });
+    return { ok: true, name: snapshotName, folderId: backupSnapshotFolderId, sizeBytes: totalBytes, photoCount: photoUploads.length, photoWarningCount: photoIssues.length, files: backupFileSummary };
   } catch (error) {
     for (const item of uploaded) await deleteDriveFile(item.id, accessToken);
     if (backupSnapshotFolderId) await deleteDriveFile(backupSnapshotFolderId, accessToken);

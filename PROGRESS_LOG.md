@@ -2,6 +2,14 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 1 Desember 2026 — Kandidat perbaikan backup Google Drive v1.6.33
+
+- Gejala pada panel: backup otomatis pukul 00.00 WIB gagal dengan ukuran `0 B`; pesan menunjuk lokasi foto tiket `MI-26-052` yang tidak valid.
+- Diagnosis kode: `collectBackupPhotos()` membatalkan seluruh backup sebelum koneksi Drive dipakai apabila satu `photos[].path` tidak mengikuti pola baru `reports/<id>/<nama>.jpg`. Karena data historis bisa mendahului validasi tersebut, satu metadata lama menghentikan JSON, Excel, dan semua foto valid.
+- Kandidat mengubah fungsi agar foto valid tetap disalin ke `Foto-Bukti`; metadata foto lama/tidak valid ditulis di JSON pada `photoBackupWarnings` dan dicatat sebagai catatan backup berhasil. Foto bermasalah tidak dihapus atau diubah.
+- Web kandidat memakai versi `1.6.33` dan cache `v47`; perubahan layanan utama tetap Edge Function `simlsp-drive-backup`.
+- Batas pemeriksaan: konektor Supabase yang tersedia pada sesi ini menunjuk proyek lain tanpa tabel SIM-LSP, sehingga data produksi/tiket tidak dibaca atau diubah. Runtime Deno juga tidak tersedia lokal. Masih perlu deploy fungsi ke proyek SIM-LSP dan menjalankan backup manual pada akun Pemilik Sistem untuk memverifikasi snapshot Drive serta catatannya.
+
 ## 1 Desember 2026 — Rilis Kelola Akun v1.6.32
 
 - Menambah kolom tanggal daftar dari `created_at`, pencarian nama akun, dan pilihan urutan terlama/terbaru pada `SIM-LSP-Daftar.html`.
