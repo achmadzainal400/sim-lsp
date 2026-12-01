@@ -1,6 +1,6 @@
 "use strict";
 
-const SHELL_CACHE = "simlsp-shell-v44";
+const SHELL_CACHE = "simlsp-shell-v45";
 const APP_SCOPE = self.registration.scope;
 const APP_URL = new URL("./", APP_SCOPE).href;
 const INDEX_URL = new URL("./index.html", APP_SCOPE).href;
@@ -16,9 +16,6 @@ const PRECACHE_URLS = [
   new URL("./report-suggestions.js", APP_SCOPE).href,
   new URL("./asset-usage-picker.js", APP_SCOPE).href,
   new URL("./asset-report-link.css", APP_SCOPE).href,
-  new URL("./theme-customizer.css", APP_SCOPE).href,
-  new URL("./theme-customizer.js", APP_SCOPE).href,
-  new URL("./theme-modern-circuit-3d.css", APP_SCOPE).href,
   new URL("./icons/simlsp-192.png", APP_SCOPE).href,
   new URL("./icons/simlsp-512.png", APP_SCOPE).href,
   new URL("./icons/simlsp-192-maskable.png", APP_SCOPE).href,

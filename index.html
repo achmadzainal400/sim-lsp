@@ -267,8 +267,6 @@ body.mobile-drawer-open,html:has(body.mobile-drawer-open){overscroll-behavior:no
 .asset-usage-picker-message{padding:10px;color:var(--muted)}
 @media(max-width:680px){.asset-usage-options{max-height:240px}.asset-usage-option{min-height:52px;padding:9px}.asset-usage-option-copy strong{font-size:13px}}
 </style>
-<link rel="stylesheet" href="./theme-customizer.css">
-<link rel="stylesheet" id="simlspBuiltInThemeStylesheet" href="./theme-modern-circuit-3d.css">
 </head>
 <body>
 <div id="bootSplash" class="boot-splash" role="status" aria-label="Memuat SIM-LSP"><span class="boot-splash-spinner" aria-hidden="true"></span><span class="boot-splash-label">MEMUAT SIM-LSP</span></div>
@@ -319,16 +317,13 @@ let logoutInProgress = false;
 let authIdentityReloadPending = false;
 let authSignInGeneration = 0;
 const ONBOARDING_VERSION = 1;
-const APP_VERSION = "1.6.30";
+const APP_VERSION = "1.6.31";
 const CHANGELOG_ENTRIES = ["Form tambah aset kini lebih ringkas. Stok pengadaan dicatat setelah tiket selesai; kondisi, status, nama, dan lokasi aset mengikuti tiket perbaikan tertaut.","Ekspor Excel laporan dan rekap bulanan kini menyertakan alasan penundaan atau penolakan.","Pemilihan aset untuk hasil pekerjaan kini dapat dicari berdasarkan nama dan area.","Saran lokasi dan objek laporan kini dapat dicari dari bagian mana pun pada nama.","Pemberitahuan push status dan komentar laporan diperbaiki untuk pelapor, termasuk tiket yang digabung.","Peningkatan kestabilan sesi akun dan pemuatan data bersama.","Penyempurnaan perlindungan data akun dan laporan.","Perbaikan kenyamanan penggunaan aplikasi di ponsel dan komputer."];
 CHANGELOG_ENTRIES.unshift("Kolom antrean pada desktop lebar kini sejajar.");
 CHANGELOG_ENTRIES.unshift("Logout kini hanya mengakhiri sesi pada perangkat ini dan memulihkan sesi lokal saat koneksi bermasalah.");
 CHANGELOG_ENTRIES.unshift("Ambil foto memakai kamera langsung di halaman agar tidak berpindah ke aplikasi kamera Android.");
-CHANGELOG_ENTRIES.unshift("Dukungan unggah tema kustom (.css) global oleh Admin maupun pribadi per perangkat, lengkap dengan tipografi, animasi, transisi, dan efek suara SFX.");
-CHANGELOG_ENTRIES.unshift("Tema Modern Circuit 3D kini menjadi tampilan bawaan aplikasi; tema unggahan tetap dapat menggantikannya.");
-CHANGELOG_ENTRIES.unshift("Efek pintu, latar sirkuit, dan animasi kartu pada tema CSS diperbaiki, termasuk tema yang sudah tersimpan.");
-CHANGELOG_ENTRIES.unshift("Tema CSS kini menjadi lapisan tambahan; efek bawaan tetap aktif untuk aturan yang tidak ada di file unggahan.");
 CHANGELOG_ENTRIES.unshift("Menu utama tetap berurutan, navigasi tidak lagi memaksa halaman ke atas, dan ringkasan kondisi aset lebih mudah dibaca.");
+CHANGELOG_ENTRIES.unshift("Tampilan dikembalikan ke desain sebelum fitur tema CSS; perbaikan logout dan navigasi tetap dipertahankan.");
 let appSession = null;
 let userProfile = null;
 let authReady = false;
@@ -470,10 +465,10 @@ async function connectSharedData(){
       db=remote.data;saveLocalDb();sharedRevision=remote.revision;writeSharedBase(remote.data);sharedDataReady=true;
       setSharedStatus("synced",remote.revision===0&&!sharedHasData(remote.data)&&sharedHasData(local)?"Data lama tersimpan sebagai cadangan lokal. Sarpras/Admin perlu masuk untuk membagikannya ke semua akun.":"Data laporan dan aset bersama berhasil dimuat.");
     }
-    if(window.simlspThemeSyncGlobal)window.simlspThemeSyncGlobal();startSharedPolling();return true;
+    startSharedPolling();return true;
   }catch(error){sharedDataReady=false;sharedRevision=0;if(!isManager()){db=emptySharedDb();saveLocalDb();try{localStorage.removeItem(SHARED_BASE_KEY);localStorage.removeItem(SHARED_BACKUP_KEY);}catch(e){}}setSharedStatus("local","Sinkronisasi bersama belum aktif. Jalankan skrip SQL sinkronisasi yang disediakan. "+(error&&error.message||""));return false;}
 }
-async function refreshSharedData(silent){if(!sharedDataReady){if(!silent)toast("Sinkronisasi bersama belum aktif. Jalankan SQL sinkronisasi SIM-LSP terlebih dahulu.");return false;}if(isManager()&&(sharedSyncBusy||sharedSyncQueued)){if(!silent)toast("Perubahan masih dikirim. Tunggu sebentar lalu muat ulang.");return false;}try{let remote=await fetchSharedData();if(remote.revision===sharedRevision&&sameSharedValue(db,remote.data)){if(!silent)toast("Data sudah terbaru.");return true;}if(isManager()){let base=readSharedBase()||emptySharedDb(),merged=mergeSharedDb(base,db,remote.data);if(merged.conflicts.length){localStorage.setItem(SHARED_BACKUP_KEY,JSON.stringify(db));setSharedStatus("conflict","Ada perubahan bersamaan pada data yang sama. Cadangan lokal tersedia melalui ekspor sebelum memuat ulang.");if(!silent)toast("Ada perubahan bersamaan. Unduh cadangan perangkat ini sebelum melanjutkan.");return false;}db=merged.data;sharedRevision=remote.revision;writeSharedBase(remote.data);saveLocalDb();if(!sameSharedValue(db,remote.data))queueSharedDataSave();}else{db=remote.data;sharedRevision=remote.revision;writeSharedBase(remote.data);saveLocalDb();}if(window.simlspThemeSyncGlobal)window.simlspThemeSyncGlobal();render();if(openReportId&&getReport(openReportId))openDetail(openReportId);setSharedStatus(sharedSyncQueued?"pending":"synced","Data bersama berhasil dimuat ulang.");if(!silent)toast("Data laporan dan aset sudah diperbarui.");return true;}catch(error){setSharedStatus("error","Tidak dapat memuat data terbaru dari Supabase. "+(error&&error.message||""));if(!silent)toast("Data terbaru gagal dimuat. Periksa koneksi.");return false;}}
+async function refreshSharedData(silent){if(!sharedDataReady){if(!silent)toast("Sinkronisasi bersama belum aktif. Jalankan SQL sinkronisasi SIM-LSP terlebih dahulu.");return false;}if(isManager()&&(sharedSyncBusy||sharedSyncQueued)){if(!silent)toast("Perubahan masih dikirim. Tunggu sebentar lalu muat ulang.");return false;}try{let remote=await fetchSharedData();if(remote.revision===sharedRevision&&sameSharedValue(db,remote.data)){if(!silent)toast("Data sudah terbaru.");return true;}if(isManager()){let base=readSharedBase()||emptySharedDb(),merged=mergeSharedDb(base,db,remote.data);if(merged.conflicts.length){localStorage.setItem(SHARED_BACKUP_KEY,JSON.stringify(db));setSharedStatus("conflict","Ada perubahan bersamaan pada data yang sama. Cadangan lokal tersedia melalui ekspor sebelum memuat ulang.");if(!silent)toast("Ada perubahan bersamaan. Unduh cadangan perangkat ini sebelum melanjutkan.");return false;}db=merged.data;sharedRevision=remote.revision;writeSharedBase(remote.data);saveLocalDb();if(!sameSharedValue(db,remote.data))queueSharedDataSave();}else{db=remote.data;sharedRevision=remote.revision;writeSharedBase(remote.data);saveLocalDb();}render();if(openReportId&&getReport(openReportId))openDetail(openReportId);setSharedStatus(sharedSyncQueued?"pending":"synced","Data bersama berhasil dimuat ulang.");if(!silent)toast("Data laporan dan aset sudah diperbarui.");return true;}catch(error){setSharedStatus("error","Tidak dapat memuat data terbaru dari Supabase. "+(error&&error.message||""));if(!silent)toast("Data terbaru gagal dimuat. Periksa koneksi.");return false;}}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
 function nowIso(){return new Date().toISOString();}
 function dateText(v,withTime){if(!v)return "—";try{return new Intl.DateTimeFormat("id-ID",withTime?{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Jakarta"}:{dateStyle:"medium",timeZone:"Asia/Jakarta"}).format(new Date(v));}catch(e){return v;}}
@@ -1085,7 +1080,6 @@ const bootSplashStartedAt=Date.now();let bootSplashHideScheduled=false;function 
 <script src="./asset-report-link.js"></script>
 <script src="./report-suggestions.js"></script>
 <script src="./asset-usage-picker.js"></script>
-<script src="./theme-customizer.js"></script>
 <script>initializeAuth().finally(dismissBootSplash);</script>
 <script>
 const originalActivateOwnerSession=activateSession;

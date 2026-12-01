@@ -2,6 +2,15 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 1 Desember 2026 — Persiapan pemulihan tampilan sebelum tema (v1.6.31)
+
+- Pengguna meminta kembali ke tampilan aman sebelum fitur tema. v1.6.24 adalah rilis terakhir sebelum tema; nomor itu tidak dipakai ulang agar pembaruan PWA tidak mundur.
+- Versi kandidat v1.6.31 melepas pemuat tema CSS, stylesheet tema, dan aset tema dari app shell; perbaikan navigasi v1.6.27 serta logout v1.6.28 tetap ada.
+- Field tema global sengaja dipertahankan dalam normalisasi/penggabungan data bersama untuk menghindari hilangnya nilai lama saat data disimpan. Tidak ada query, migrasi, atau perubahan pada Supabase.
+- Versi aplikasi dinaikkan ke `1.6.31`, cache service worker ke `v45`.
+- Pemeriksaan statis awal: `git diff --check` bersih, tidak ada referensi aktif pemuat/stylesheet tema di kode aplikasi, dan field tema tetap di normalisasi serta merge data bersama. Pengujian otomatis dan perangkat tidak dijalankan.
+- Commit, deployment GitHub Pages, dan verifikasi situs masih menunggu.
+
 ## 1 Desember 2026 — Tema unggahan melapisi efek bawaan (v1.6.30)
 
 - Pengguna melaporkan efek pintu/latar/animasi masih tidak berjalan pada v1.6.29.
