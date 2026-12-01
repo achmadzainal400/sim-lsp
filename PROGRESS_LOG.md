@@ -2,13 +2,14 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
-## 1 Desember 2026 — Kandidat tema unggahan melapisi efek bawaan (v1.6.30, lokal)
+## 1 Desember 2026 — Tema unggahan melapisi efek bawaan (v1.6.30)
 
 - Pengguna melaporkan efek pintu/latar/animasi masih tidak berjalan pada v1.6.29.
 - Pemeriksaan tab browser aktif secara read-only menemukan tema lokal berukuran sekitar 4,8 KB, tanpa keyframes pintu/kartu. Aplikasi v1.6.29 menonaktifkan seluruh stylesheet bawaan setiap kali tema kustom aktif, sehingga efek yang tidak ada pada CSS unggahan hilang.
 - Perbaikan: stylesheet Modern Circuit 3D tetap menjadi lapisan dasar pada tema kustom; CSS unggahan menimpanya. Backdrop dipaksa tampil selain dalam Mode Aman. Deskripsi panel tema diperjelas.
 - Tidak mengubah CSS tersimpan atau data Supabase. Cache service worker dinaikkan ke `v44`.
-- Uji browser/perangkat belum dijalankan; kandidat belum dipublikasikan. Perlu konfirmasi visual pengguna setelah rilis.
+- Commit `2ff67d2`; Pages run `46632147411` sukses, situs publik terverifikasi menyajikan v1.6.30/cache v44.
+- Uji otomatis/perangkat tidak dijalankan; perlu konfirmasi visual pengguna setelah rilis.
 
 ## 1 Desember 2026 — Perbaikan efek tema (v1.6.29)
 
