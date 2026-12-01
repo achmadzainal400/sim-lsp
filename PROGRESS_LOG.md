@@ -2,13 +2,13 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
-## 1 Desember 2026 — Kandidat perbaikan efek tema (v1.6.29, lokal)
+## 1 Desember 2026 — Perbaikan efek tema (v1.6.29)
 
 - Gejala: saat tema CSS diterapkan, warna/kartu/tombol berubah tetapi efek pintu, latar sirkuit, dan animasi kartu tidak tampak.
 - Diagnosis kode: latar memakai `z-index:-1` tanpa stacking context terisolasi; pseudo pintu pada CSS lama terikat ke `#content` yang dianimasikan dengan transform sementara layer viewport tersembunyi; JavaScript memberi stagger pada `.report-row`, tetapi aturan tema tidak menganimasikannya.
-- Perubahan kandidat: isolasi stacking context body, aktifkan overlay viewport, adaptasi selector pintu tema tersimpan saat runtime, dan animasikan antrean `.report-row` untuk tema Cyber Circuit.
-- Tidak ada data Supabase yang diubah. Versi kandidat `1.6.29`, cache service worker `v43`.
-- Belum menjalankan uji browser/perangkat atau memublikasikan perubahan.
+- Perubahan: isolasi stacking context body, aktifkan overlay viewport, adaptasi selector pintu tema tersimpan saat runtime, dan animasikan antrean `.report-row` untuk tema Cyber Circuit.
+- Tidak ada data Supabase yang diubah. Versi web `1.6.29`, cache service worker `v43`; commit `e42aca7`.
+- Pages run `46628908564` sukses; situs publik mengirim v1.6.29/cache v43 dan berkas runtime baru. Uji otomatis serta visual browser/perangkat tidak dijalankan; verifikasi visual pengguna masih tertunda.
 
 ## 1 Desember 2026 — Perbaikan logout (v1.6.28)
 
