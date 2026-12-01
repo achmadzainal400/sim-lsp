@@ -8,7 +8,8 @@ Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entr
 - Diagnosis kode: handler tombol benar, tetapi logout memakai cakupan Supabase bawaan `global`, menunggu respons Auth sebelum mereset tampilan, dan tidak menangkap promise yang ditolak.
 - Mengubah logout ke cakupan `local`, menambahkan penanganan kegagalan serta fallback pembersihan sesi lokal, dan mengunci Supabase JS browser ke v2.120.0.
 - Cache service worker dinaikkan ke `simlsp-shell-v42`. Tidak ada perubahan schema, SQL, Edge Function, atau hak akses.
-- Pemeriksaan dan status deployment akan dicatat setelah perubahan dipublikasikan. Uji logout langsung pada perangkat pengguna belum dilakukan.
+- Pemeriksaan statis berhasil: tiga blok inline JavaScript terparse, `sw.js` lolos `node --check`, `git diff --check` bersih; CDN jsDelivr untuk v2.120.0 merespons HTTP 200.
+- Commit implementasi `de95114`. Pemeriksaan situs setelah publish dan uji logout langsung pada perangkat pengguna belum dilakukan.
 
 ## 1 Desember 2026 — Perbaikan navigasi dan kontras tema (v1.6.27)
 
