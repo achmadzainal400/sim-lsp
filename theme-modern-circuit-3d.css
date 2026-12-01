@@ -242,79 +242,7 @@ body {
 .nav button:nth-child(7) { animation: menuDriftC 3.9s ease-in-out 0.9s infinite alternate; }
 .nav button:nth-child(8) { animation: menuDriftD 4.4s ease-in-out 0.4s infinite alternate-reverse; }
 
-/* Berpindah posisi antar menu secara tak beraturan setiap pindah halaman */
-body[data-view="dashboard"] #sideNav button[data-view="dashboard"] { order: 1; }
-body[data-view="dashboard"] #sideNav button[data-view="create"] { order: 2; }
-body[data-view="dashboard"] #sideNav button[data-view="queue"] { order: 3; }
-body[data-view="dashboard"] #sideNav button[data-view="reports"] { order: 4; }
-body[data-view="dashboard"] #sideNav button[data-view="my-reports"] { order: 5; }
-body[data-view="dashboard"] #sideNav button[data-view="assets"] { order: 6; }
-body[data-view="dashboard"] #sideNav button[data-view="info"] { order: 7; }
-body[data-view="dashboard"] #sideNav button[data-view="settings"] { order: 8; }
-
-body[data-view="reports"] #sideNav button[data-view="queue"] { order: 1; }
-body[data-view="reports"] #sideNav button[data-view="reports"] { order: 2; }
-body[data-view="reports"] #sideNav button[data-view="assets"] { order: 3; }
-body[data-view="reports"] #sideNav button[data-view="dashboard"] { order: 4; }
-body[data-view="reports"] #sideNav button[data-view="settings"] { order: 5; }
-body[data-view="reports"] #sideNav button[data-view="create"] { order: 6; }
-body[data-view="reports"] #sideNav button[data-view="info"] { order: 7; }
-
-body[data-view="my-reports"] #sideNav button[data-view="my-reports"] { order: 1; }
-body[data-view="my-reports"] #sideNav button[data-view="info"] { order: 2; }
-body[data-view="my-reports"] #sideNav button[data-view="dashboard"] { order: 3; }
-body[data-view="my-reports"] #sideNav button[data-view="create"] { order: 4; }
-body[data-view="my-reports"] #sideNav button[data-view="reports"] { order: 5; }
-body[data-view="my-reports"] #sideNav button[data-view="settings"] { order: 6; }
-
-body[data-view="queue"] #sideNav button[data-view="assets"] { order: 1; }
-body[data-view="queue"] #sideNav button[data-view="create"] { order: 2; }
-body[data-view="queue"] #sideNav button[data-view="queue"] { order: 3; }
-body[data-view="queue"] #sideNav button[data-view="info"] { order: 4; }
-body[data-view="queue"] #sideNav button[data-view="dashboard"] { order: 5; }
-body[data-view="queue"] #sideNav button[data-view="settings"] { order: 6; }
-body[data-view="queue"] #sideNav button[data-view="reports"] { order: 7; }
-
-body[data-view="assets"] #sideNav button[data-view="settings"] { order: 1; }
-body[data-view="assets"] #sideNav button[data-view="assets"] { order: 2; }
-body[data-view="assets"] #sideNav button[data-view="dashboard"] { order: 3; }
-body[data-view="assets"] #sideNav button[data-view="info"] { order: 4; }
-body[data-view="assets"] #sideNav button[data-view="queue"] { order: 5; }
-body[data-view="assets"] #sideNav button[data-view="reports"] { order: 6; }
-body[data-view="assets"] #sideNav button[data-view="create"] { order: 7; }
-
-body[data-view="create"] #sideNav button[data-view="info"] { order: 1; }
-body[data-view="create"] #sideNav button[data-view="create"] { order: 2; }
-body[data-view="create"] #sideNav button[data-view="settings"] { order: 3; }
-body[data-view="create"] #sideNav button[data-view="reports"] { order: 4; }
-body[data-view="create"] #sideNav button[data-view="my-reports"] { order: 5; }
-body[data-view="create"] #sideNav button[data-view="dashboard"] { order: 6; }
-body[data-view="create"] #sideNav button[data-view="queue"] { order: 7; }
-body[data-view="create"] #sideNav button[data-view="assets"] { order: 8; }
-
-body[data-view="info"] #sideNav button[data-view="reports"] { order: 1; }
-body[data-view="info"] #sideNav button[data-view="settings"] { order: 2; }
-body[data-view="info"] #sideNav button[data-view="info"] { order: 3; }
-body[data-view="info"] #sideNav button[data-view="create"] { order: 4; }
-body[data-view="info"] #sideNav button[data-view="assets"] { order: 5; }
-body[data-view="info"] #sideNav button[data-view="queue"] { order: 6; }
-body[data-view="info"] #sideNav button[data-view="dashboard"] { order: 7; }
-
-body[data-view="sop"] #sideNav button[data-view="create"] { order: 1; }
-body[data-view="sop"] #sideNav button[data-view="info"] { order: 2; }
-body[data-view="sop"] #sideNav button[data-view="settings"] { order: 3; }
-body[data-view="sop"] #sideNav button[data-view="my-reports"] { order: 4; }
-body[data-view="sop"] #sideNav button[data-view="reports"] { order: 5; }
-body[data-view="sop"] #sideNav button[data-view="dashboard"] { order: 6; }
-
-body[data-view="settings"] #sideNav button[data-view="settings"] { order: 1; }
-body[data-view="settings"] #sideNav button[data-view="dashboard"] { order: 2; }
-body[data-view="settings"] #sideNav button[data-view="info"] { order: 3; }
-body[data-view="settings"] #sideNav button[data-view="assets"] { order: 4; }
-body[data-view="settings"] #sideNav button[data-view="create"] { order: 5; }
-body[data-view="settings"] #sideNav button[data-view="queue"] { order: 6; }
-body[data-view="settings"] #sideNav button[data-view="reports"] { order: 7; }
-body[data-view="settings"] #sideNav button[data-view="my-reports"] { order: 8; }
+/* Urutan menu mengikuti urutan HTML di setiap halaman. */
 
 .nav-badge {
   background: linear-gradient(135deg, #22d3ee, #6366f1);
@@ -473,6 +401,14 @@ body[data-view="settings"] #sideNav button[data-view="my-reports"] { order: 8; }
 .asset-condition-card p,
 .duplicate-compare-side p {
   color: #c2d4ea;
+}
+
+/* Ringkasan kondisi aset memakai kartu terang; teks gelap menjaga kontras. */
+.asset-condition-summary .asset-condition-card,
+.asset-condition-summary .asset-condition-card p,
+.asset-condition-summary .asset-condition-card strong,
+.asset-condition-summary .asset-condition-card span {
+  color: #13283b !important;
 }
 
 .field input,

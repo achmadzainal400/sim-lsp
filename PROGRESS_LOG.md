@@ -2,6 +2,13 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 1 Desember 2026 — Perbaikan navigasi dan kontras tema (v1.6.27)
+
+- Menghapus aturan CSS yang mengacak urutan menu berdasarkan halaman.
+- Menghapus `window.scrollTo(0,0)` pada navigasi dan riwayat halaman agar posisi scroll dipertahankan.
+- Menetapkan warna teks gelap pada kartu ringkasan kondisi aset yang berlatar terang.
+- Perubahan hanya di frontend; tidak ada file migrasi SQL, Edge Function, atau kontrak backend yang berubah.
+
 ## 1 Desember 2026 — Perbaikan penuh HTML/CSS tema bawaan & kustom (v1.6.26, lokal)
 
 - Mengaudit seluruh view (`dashboard`, `reports`, `queue`, `assets`, `create`, `info`, `sop`, `settings`), modal detail tiket, dan drawer mobile pada `index.html` v1.6.26 (`theme-modern-circuit-3d.css` bawaan, `sw.js` `simlsp-shell-v40`).

@@ -30,6 +30,7 @@ SIM-LSP adalah aplikasi Sarana Prasarana Madrasah Darul Falah untuk pelaporan, a
 
 ## Status rilis yang tercatat
 
+- **Web v1.6.27** (1 Des 2026): urutan menu stabil, navigasi mempertahankan posisi scroll, dan teks ringkasan kondisi aset dikontraskan; perubahan frontend saja, cache shell `v41`.
 - **Web v1.6.26** (lokal, belum di-push, 1 Des 2026): tema bawaan **Modern Circuit 3D** dari CSS prototipe pengguna; fitur tema pribadi/global; perbaikan drawer mobile, transisi viewport, dan kontras gelap di halaman/modal/aset/info/SOP; Mode Aman; cache shell `v40`.
 - **Web v1.6.24**, commit `51f7c06` (30 Nov 2026): kamera langsung di halaman untuk bukti laporan dan foto hasil kerja, dengan tangkapan dibatasi 1200 piksel. GitHub Pages merespons versi 1.6.24 dan cache shell v38; pengguna mengonfirmasi alur kamera laporan, foto hasil kerja Admin, izin kamera Chrome, dan galeri (**Pilih dari HP**) berjalan tanpa refresh pada APK Android fisik (1 Des 2026).
 - **Web v1.6.23**, commit `d03e2a5` (29 Nov 2026): perataan kolom antrean desktop lebar dan cache shell v37.
