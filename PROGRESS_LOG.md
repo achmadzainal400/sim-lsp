@@ -2,6 +2,40 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 1 Desember 2026 — Perbaikan penuh HTML/CSS tema bawaan & kustom (v1.6.26, lokal)
+
+- Mengaudit seluruh view (`dashboard`, `reports`, `queue`, `assets`, `create`, `info`, `sop`, `settings`), modal detail tiket, dan drawer mobile pada `index.html` v1.6.26 (`theme-modern-circuit-3d.css` bawaan, `sw.js` `simlsp-shell-v40`).
+- Perbaikan utama yang diterapkan:
+  - Memindahkan `.simlsp-theme-backdrop` ke `z-index: -1` dan menghapus `z-index: 1` pada `.app` di `theme-customizer.css` agar `#appSidebar` (`z-index: 22`) pada drawer mobile tetap berada di atas `#mobileNavBackdrop` (`z-index: 21`).
+  - Menambahkan layer transisi viewport `#simlspThemeTransition` di `theme-customizer.js` & `theme-customizer.css` serta pembersihan otomatis kelas `.simlsp-view-enter` / `.is-active` / `.simlsp-modal-enter` setelah animasi selesai agar pintu ganda selalu sejajar penuh pada viewport tanpa menjebak `position: fixed` di `#content` dan tanpa scrollbar horizontal.
+  - Menambahkan `.sidebar { overflow-x: hidden }` dan menyesuaikan kontras gelap pada `.asset-condition-card`, `.asset-profile-card`, `.analytics-metric.overdue-metric`, `.report-progress-step.done`, `.phase1-info-section-tabs`, `.phase1-info-card`, `.phase1-sop-*`, `.phase1-response-*`, `.phase1-camera-*`, `input[type="file"]`, `textarea`, serta tombol `:disabled`.
+  - Memperbarui `exportActiveThemeBundle()` agar dapat mengambil isi `theme-modern-circuit-3d.css` saat tema bawaan aktif.
+- Verifikasi Chrome headless setelah perbaikan akhir: `0` masalah kontras teks di 8 view + modal detail tiket, `midOverflow: false`, `overflowAfter: false`, `doorLeftRect: "0px"`, `contentTransform: "none"` pasca-transisi, `hitSidebar: true` pada drawer mobile (`390x844`), `pageErrors: []`, E2E unggah tema `.css` lolos semua, dan seluruh precache `sw.js` tersedia.
+
+## 1 Desember 2026 — Pemulihan stylesheet tema untuk rilis v1.6.26
+
+- Audit menemukan `sw.js` dan `index.html` merujuk `theme-modern-circuit-3d.css`, tetapi file tidak ada di checkout; ini menggagalkan precache service worker.
+- Memulihkan stylesheet dari file CSS pengguna di Desktop. Verifikasi aset precache setelah pemulihan menghasilkan 22 file ditemukan, 0 hilang.
+
+## 1 Desember 2026 — Fitur unggah tema kustom `.css` & SFX (v1.6.25, lokal)
+
+- Menambahkan `theme-customizer.css` dan `theme-customizer.js` serta integrasi di `index.html` (`APP_VERSION` 1.6.25) dan `sw.js` (`simlsp-shell-v39`).
+- Tema diterapkan dengan mengunggah file `.css`:
+  - **Tema Global Bawaan (Sarpras/Admin & Pemilik Sistem):** disimpan pada `simlsp_shared_data` (`globalThemeCss`, `globalThemeName`, `globalThemeUpdatedAt`, `globalThemeUpdatedBy`, maks. 200 KB) dan otomatis disinkronkan ke seluruh pengguna.
+  - **Tema Pribadi Perangkat (semua peran):** disimpan di `localStorage` / IndexedDB (maks. 512 KB) dan menimpa tema global/bawaan.
+- Mendukung sanitasi CSS berbahaya (`</style>`, `expression()`, `javascript:` URL, `@import` eksternal non-font), Mode Aman (`?safe_theme=1` / `Alt+Shift+T`), pelindung tombol reset (`#simlspThemeGuardStyle`), update dinamis `<meta name="theme-color">`, hook animasi (`#simlspThemeBackdrop`, `.simlsp-view-enter`, `--simlsp-stagger`, `.simlsp-modal-enter`, `.simlsp-pressing`), serta SFX Web Audio (`--simlsp-sfx-preset`, `--simlsp-sfx-*`) dan unggahan audio kustom lokal.
+- Pemeriksaan yang dijalankan secara lokal (server HTTP statis + Chrome headless CDP & Node VM syntax check): validasi sintaks JS semua modul/script `index.html` dan `sw.js`, precache file check, uji unggah `.css`, sanitasi XSS/CSS berisiko, pembatasan peran Warga vs Admin, fallback tema global, Mode Aman (`Alt+Shift+T`), SFX prefs, serta cek overflow layout desktop (`1366x768`) dan ponsel (`390x844`) — seluruh asersi uji lokal lolos tanpa runtime exception. Sinkronisasi Supabase nyata dan uji di APK Android fisik belum dijalankan (perubahan belum di-push ke `main`).
+
+## 1 Desember 2026 — Verifikasi kamera APK Android v1.6.24 (`SIM-024`)
+
+- Pengguna mengonfirmasi seluruh langkah uji v1.6.24 (commit `51f7c06`, cache shell `v38`) pada APK Android fisik berhasil:
+  - Izin kamera Chrome muncul dan diberikan setelah membuka ulang APK.
+  - **Ambil foto** pada laporan uji Perbaikan menampilkan pratinjau tanpa halaman refresh.
+  - **Ambil foto** untuk foto hasil kerja Admin menampilkan pratinjau dan berhasil disimpan tanpa refresh.
+  - Jalur galeri **Pilih dari HP** tetap berfungsi normal.
+- Status `SIM-024` di `BUG_TRACKER.md` diperbarui menjadi **Selesai**; catatan rilis v1.6.24 di `PROJECT_CONTEXT.md` ikut diperbarui.
+- Catatan cakupan: verifikasi ini dilakukan pada perangkat/APK Android yang diuji pengguna; `SIM-021` (cakupan beberapa Android/browser serta format HEIC/HEIF), `SIM-022`, `SIM-023`, dan audit `AUD-001`–`AUD-006` masih terbuka sesuai status masing-masing di `BUG_TRACKER.md`.
+
 ## 30 November 2026 — Validasi aturan kerja
 
 - Menambahkan `AGENTS.md` agar sesi Codex yang membuka root repo diperintahkan membaca empat dokumen fondasi.
