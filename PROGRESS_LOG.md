@@ -2,6 +2,13 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 2 Desember 2026 — Kandidat perbaikan kode aktivasi v1.6.34
+
+- Gejala: Pemilik Sistem tidak dapat membuat kode aktivasi; halaman menampilkan pesan layanan kelola akun belum dipasang atau belum aktif.
+- Pemeriksaan endpoint produksi `simlsp-admin-accounts` tanpa JWT menghasilkan `401 UNUSABLE_CREDENTIAL`, membuktikan endpoint ada dan mewajibkan sesi pengguna; deploy fungsi terakhir juga sukses pada 1 Desember 2026.
+- Kandidat memperbarui `callManage()` agar memeriksa sesi sebelum setiap aksi dan mengirim header `Authorization: Bearer <JWT>` secara eksplisit. Sesi yang tidak tersedia kini meminta Pemilik Sistem masuk ulang, bukan menyatakan fungsi belum dipasang.
+- Web kandidat memakai versi `1.6.34` dan cache `v48`. Tidak ada kode aktivasi, akun, data Supabase, SQL, atau Edge Function yang diubah.
+
 ## 1 Desember 2026 — Kandidat perbaikan backup Google Drive v1.6.33
 
 - Gejala pada panel: backup otomatis pukul 00.00 WIB gagal dengan ukuran `0 B`; pesan menunjuk lokasi foto tiket `MI-26-052` yang tidak valid.
