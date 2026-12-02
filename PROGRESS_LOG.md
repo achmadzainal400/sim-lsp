@@ -2,14 +2,14 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
-## 2 Desember 2026 — Kandidat CORS Edge Function kode aktivasi v1.6.36
+## 2 Desember 2026 — Rilis CORS Kelola Akun v1.6.36
 
 - Pengguna masih mendapat `Tidak dapat terhubung ke layanan kelola akun` setelah v1.6.35.
-- Pemeriksaan endpoint dari origin Pages: preflight `OPTIONS` menjawab 204 dengan CORS di gateway. Respons `POST` tanpa JWT yang dijawab gateway juga menyertakan CORS, tetapi kode `simlsp-admin-accounts` mengembalikan `Response.json()` tanpa header CORS sendiri untuk respons dari handler.
-- Browser tidak dapat membaca respons fungsi dan mengubah kegagalan menjadi `TypeError: Failed to fetch`; halaman menampilkan pesan jaringan generik.
-- Kandidat membungkus semua respons handler dengan header CORS terbatas ke origin Pages serta menangani `OPTIONS`; web kandidat v1.6.36/cache v50.
-- Deploy pertama gagal pada setup CLI sebelum build karena GitHub API melaporkan rate limit pada resolusi `latest`; fungsi produksi belum berubah pada percobaan itu.
-- Workflow `.github/workflows/deploy-supabase-functions.yml` diperbarui ke `supabase/setup-cli@v3` dan versi `^2`, yang memasang paket CLI dari npm tanpa lookup latest GitHub. Menunggu workflow deploy ulang; belum ada uji penerbitan kode.
+- Pemeriksaan source Edge Function v24 mengonfirmasi respons handler `POST` tidak memiliki CORS sendiri; browser dapat menyamarkan respons lintas-origin sebagai kegagalan jaringan. Perbaikan membungkus semua respons handler dan menangani `OPTIONS`, hanya mengizinkan origin GitHub Pages.
+- Log run `46789114497` memperlihatkan kegagalan deploy sesudah setup CLI berhasil: CLI v2.122.1 menolak `--remote`. Workflow dibetulkan agar memakai `--project-ref` dan menyebut fungsi `simlsp-admin-accounts` secara eksplisit; fungsi lain tidak ikut terganti. Setup CLI memakai npm setelah upaya pencarian `latest` terkena rate limit GitHub.
+- Commit CORS `4dc40b9`, installer `3cd6006`, dan workflow `82a7427`. Pages run `46792086190` sukses; Edge Function run `46792086225` sukses. Supabase mengonfirmasi fungsi v25 aktif dengan `verify_jwt=true`; hash source berubah dari v24.
+- Pemeriksaan HTTP: situs memuat v1.6.36/cache v50; preflight produksi `OPTIONS` status 200 mengirim origin `https://achmadzainal400.github.io`, metode `POST, OPTIONS`, dan header yang diminta. Tidak ada SQL/data produksi yang diubah.
+- Uji penerbitan kode dari sesi Pemilik Sistem belum dilakukan dan tidak ada kode aktivasi uji yang dibuat. Perlu dicoba dari menu **Kode aktivasi warga** dengan sesi Pemilik Sistem.
 
 ## 2 Desember 2026 — Kandidat perbaikan kode aktivasi v1.6.34
 
