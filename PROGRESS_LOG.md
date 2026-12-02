@@ -2,6 +2,14 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 2 Desember 2026 — Perbaikan hak RPC audit kode aktivasi
+
+- Log Edge Function v25 menunjukkan permintaan penerbitan kode berhasil melewati pemeriksaan akun, lalu gagal saat RPC `simlsp_write_system_audit` mengembalikan 403 `Aksi pencatatan server tidak diizinkan.` Penyebabnya pemeriksaan klaim `request.jwt.claim.role = service_role` yang tidak sesuai untuk kredensial secret server baru.
+- Profil pelaku terverifikasi `role=sarpras_admin` dan `is_system_owner=true`; jadi label Sarpras/Admin bukan penyebab penolakan. Hak RPC tetap dibatasi dengan `EXECUTE` hanya untuk `service_role`; `authenticated`, `anon`, dan `public` tetap tidak mendapat hak.
+- Migrasi `20261202022244_simlsp_fix_server_audit_key_role` diterapkan pada Supabase produksi. Verifikasi setelah migrasi: pemeriksaan klaim lama hilang, hak `service_role` tetap ada, dan hak `authenticated`/`anon` tetap false.
+- Pemeriksaan agregat read-only menemukan satu record warga aktif belum diklaim yang diperbarui dalam percobaan tersebut. Kode mentah tidak dikembalikan oleh fungsi saat audit gagal dan hanya hash yang tersimpan; tidak membaca atau menampilkan nama maupun hash. Pengguna dapat mengirim ulang data warga yang sama setelah perbaikan untuk mengganti hash dan menerima kode baru.
+- Belum ada percobaan penerbitan ulang setelah migrasi menggunakan sesi Pemilik Sistem; uji akhir itu masih diperlukan. Tidak ada data registry yang diubah oleh migrasi.
+
 ## 2 Desember 2026 — Rilis CORS Kelola Akun v1.6.36
 
 - Pengguna masih mendapat `Tidak dapat terhubung ke layanan kelola akun` setelah v1.6.35.
