@@ -7,7 +7,8 @@ Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entr
 - Gejala: Pemilik Sistem tidak dapat membuat kode aktivasi; halaman menampilkan pesan layanan kelola akun belum dipasang atau belum aktif.
 - Pemeriksaan endpoint produksi `simlsp-admin-accounts` tanpa JWT menghasilkan `401 UNUSABLE_CREDENTIAL`, membuktikan endpoint ada dan mewajibkan sesi pengguna; deploy fungsi terakhir juga sukses pada 1 Desember 2026.
 - Kandidat memperbarui `callManage()` agar memeriksa sesi sebelum setiap aksi dan mengirim header `Authorization: Bearer <JWT>` secara eksplisit. Sesi yang tidak tersedia kini meminta Pemilik Sistem masuk ulang, bukan menyatakan fungsi belum dipasang.
-- Web kandidat memakai versi `1.6.34` dan cache `v48`. Tidak ada kode aktivasi, akun, data Supabase, SQL, atau Edge Function yang diubah.
+- Web memakai versi `1.6.34` dan cache `v48`. Tidak ada kode aktivasi, akun, data Supabase, SQL, atau Edge Function yang diubah.
+- Commit `ac07f97` dikirim ke `main`; Pages run `46780967423` sukses. Pemeriksaan HTTP mengonfirmasi halaman publik memuat header Bearer eksplisit, pesan sesi berakhir, dan cache `v48`.
 
 ## 1 Desember 2026 — Kandidat perbaikan backup Google Drive v1.6.33
 

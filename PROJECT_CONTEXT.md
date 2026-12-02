@@ -30,7 +30,7 @@ SIM-LSP adalah aplikasi Sarana Prasarana Madrasah Darul Falah untuk pelaporan, a
 
 ## Status rilis yang tercatat
 
-- **Kandidat Web v1.6.34** (2 Des 2026, belum dirilis): Kelola Akun memeriksa sesi Pemilik Sistem lalu meneruskan JWT secara eksplisit ke Edge Function sebelum aksi akun/kode aktivasi. Memerlukan uji pembuatan satu kode warga uji setelah publish.
+- **Web v1.6.34** (2 Des 2026, commit `ac07f97`): Kelola Akun memeriksa sesi Pemilik Sistem lalu meneruskan JWT secara eksplisit ke Edge Function sebelum aksi akun/kode aktivasi. Pages run `46780967423` sukses; situs menyajikan helper otorisasi baru/cache v48. Uji pembuatan satu kode warga uji masih diperlukan.
 - **Web v1.6.33** (1 Des 2026, commit `12ddd64`): backup Google Drive tidak lagi membatalkan seluruh snapshot hanya karena satu metadata foto historis tidak sesuai pola path saat ini. JSON tetap menyimpan metadata dan daftar catatan; foto valid tetap dicadangkan. Pages run `46670927256` dan Edge Function run `46670927283` sukses; situs menyajikan v1.6.33/cache v47. Verifikasi backup uji di Drive masih diperlukan.
 - **Web v1.6.32** (1 Des 2026, commit `c04d615`): kolom tanggal daftar, pencarian nama, dan pilihan urutan tanggal pada Kelola Akun. Endpoint owner-only sudah menyediakan `created_at`; perubahan backend/database tidak diperlukan. Pages run `46641479097` sukses; situs menyajikan v1.6.32/cache v46. Pemeriksaan perangkat pengguna belum dilakukan.
 - **Web v1.6.31** (1 Des 2026, commit `c8e89c2`): tampilan dikembalikan ke desain sebelum tema; fitur tema tidak lagi dimuat. Perbaikan navigasi v1.6.27 dan logout v1.6.28 dipertahankan. Pages run `46636717076` sukses; situs menyajikan v1.6.31/cache v45. Pemeriksaan visual pengguna belum dilakukan.
