@@ -2,6 +2,14 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 2 Desember 2026 — Kandidat CORS Edge Function kode aktivasi v1.6.36
+
+- Pengguna masih mendapat `Tidak dapat terhubung ke layanan kelola akun` setelah v1.6.35.
+- Pemeriksaan endpoint dari origin Pages: preflight `OPTIONS` menjawab 204 dengan CORS di gateway. Respons `POST` tanpa JWT yang dijawab gateway juga menyertakan CORS, tetapi kode `simlsp-admin-accounts` mengembalikan `Response.json()` tanpa header CORS sendiri untuk respons dari handler.
+- Browser tidak dapat membaca respons fungsi dan mengubah kegagalan menjadi `TypeError: Failed to fetch`; halaman menampilkan pesan jaringan generik.
+- Kandidat membungkus semua respons handler dengan header CORS terbatas ke origin Pages serta menangani `OPTIONS`; web kandidat v1.6.36/cache v50.
+- Belum deploy atau uji pembuatan kode aktivasi.
+
 ## 2 Desember 2026 — Kandidat perbaikan kode aktivasi v1.6.34
 
 - Gejala: Pemilik Sistem tidak dapat membuat kode aktivasi; halaman menampilkan pesan layanan kelola akun belum dipasang atau belum aktif.

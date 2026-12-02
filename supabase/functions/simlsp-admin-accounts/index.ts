@@ -4,6 +4,12 @@ const LOGIN_DOMAIN = "lcfqhrziveksvxuldsfa.supabase.co"
 const CREDENTIALS_TABLE = "simlsp_admin_passwords"
 const CREDENTIAL_KEY_ENV = "SIMLSP_CREDENTIAL_VAULT_KEY"
 const MEMBER_REGISTRY_TABLE = "simlsp_member_registry"
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "https://achmadzainal400.github.io",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+}
 
 function reply(message: string, status = 400) {
   return Response.json({ error: message }, { status })
@@ -98,8 +104,7 @@ async function encryptedCredentialRow(admin: any, accountId: string, password: s
   }
 }
 
-export default {
-  fetch: withSupabase({ auth: "user" }, async (request, context) => {
+const handleRequest = withSupabase({ auth: "user" }, async (request, context) => {
     if (request.method !== "POST") return reply("Metode permintaan tidak didukung.", 405)
 
     const actorId = String(context.jwtClaims?.sub ?? "")
@@ -602,5 +607,19 @@ export default {
       { nama: target.display_name, username: target.username, peran: target.role },
       { nama: displayName, username, peran: role, sandiDiubah: Boolean(password) })
     return Response.json({ account: profileUpdate.data, passwordSaved: password ? true : undefined })
-  }),
+  })
+
+export default {
+  fetch: async (request: Request) => {
+    if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders })
+    try {
+      const response = await handleRequest(request)
+      const headers = new Headers(response.headers)
+      for (const [name, value] of Object.entries(corsHeaders)) headers.set(name, value)
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Permintaan gagal diproses."
+      return Response.json({ error: message }, { status: 500, headers: corsHeaders })
+    }
+  },
 }
