@@ -8,7 +8,8 @@ Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entr
 - Pemeriksaan endpoint dari origin Pages: preflight `OPTIONS` menjawab 204 dengan CORS di gateway. Respons `POST` tanpa JWT yang dijawab gateway juga menyertakan CORS, tetapi kode `simlsp-admin-accounts` mengembalikan `Response.json()` tanpa header CORS sendiri untuk respons dari handler.
 - Browser tidak dapat membaca respons fungsi dan mengubah kegagalan menjadi `TypeError: Failed to fetch`; halaman menampilkan pesan jaringan generik.
 - Kandidat membungkus semua respons handler dengan header CORS terbatas ke origin Pages serta menangani `OPTIONS`; web kandidat v1.6.36/cache v50.
-- Belum deploy atau uji pembuatan kode aktivasi.
+- Deploy pertama gagal pada setup CLI sebelum build karena GitHub API melaporkan rate limit pada resolusi `latest`; fungsi produksi belum berubah pada percobaan itu.
+- Workflow `.github/workflows/deploy-supabase-functions.yml` diperbarui ke `supabase/setup-cli@v3` dan versi `^2`, yang memasang paket CLI dari npm tanpa lookup latest GitHub. Menunggu workflow deploy ulang; belum ada uji penerbitan kode.
 
 ## 2 Desember 2026 — Kandidat perbaikan kode aktivasi v1.6.34
 
