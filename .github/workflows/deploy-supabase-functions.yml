@@ -41,4 +41,4 @@ jobs:
             exit 1
           fi
       - name: Deploy Edge Functions
-        run: supabase functions deploy --remote="$SUPABASE_PROJECT_REF" --yes
+        run: supabase functions deploy simlsp-admin-accounts --project-ref "$SUPABASE_PROJECT_REF" --yes
