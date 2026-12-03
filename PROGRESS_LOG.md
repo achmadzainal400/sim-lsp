@@ -2,6 +2,16 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 3 Desember 2026 — Rilis Perbaikan & Desain Ulang Info Madrasah v1.6.40–v1.6.41
+
+- Pengguna meminta penyempurnaan fungsi dan tampilan **Info Madrasah** (papan Dashboard yang menampilkan lencana kategori melebar 100% dan menu Informasi Madrasah).
+- Perubahan pada commit `81717fa` (`v1.6.40`) dan `0c749fa` (`v1.6.41`):
+  - `phase1.js` & `phase1.css`: memisahkan `phase1InfoTone`, `phase1InfoBadgesHtml`, dan `phase1InfoGridCardMarkup`; merapikan kartu Dashboard (pill ringkas, badge `📌 Disematkan`, tanggal, cuplikan 2 baris, lampiran, dan garis aksen kategori); mengganti tumpukan carousel `?view=info` menjadi grid responsif `.phase1-info-grid`; memperbaiki `phase1EditInfoPost` agar otomatis pindah ke `?view=info` saat diklik dari Dashboard; menyelaraskan label fallback tombol simpan; serta membersihkan `phase1InfoDetailId`/`phase1InfoEditingId` saat penghapusan.
+  - `phase1.css` (`0c749fa`): menaikkan spesifisitas `.phase1-info-pills .phase1-info-card-kicker` agar kontras warna pill di kartu Dashboard terbaca jelas (tidak tertimpa aturan `.phase1-info-card.tone-announcement .phase1-info-card-kicker` sebelumnya).
+  - `index.html` & `sw.js`: menaikkan `APP_VERSION` ke `1.6.41` dan `SHELL_CACHE` ke `simlsp-shell-v55`.
+- Verifikasi lokal (`verify_info_madrasah.mjs` pada Edge *headless* dengan data contoh): 0 exception, `kickerWidth = 80.1px` (`kickerBg: rgb(255, 242, 220)`, `kickerColor: rgb(138, 78, 8)`), klik **Edit posting** dari Dashboard membuka editor di `?view=info`, grid menampilkan 3 kartu, serta 0 overflow pada desktop `1366x768` dan ponsel `390x844`.
+- Deployment: `81717fa` (`v1.6.40`) sukses di Pages run `47074993764` (pemeriksaan browser live mengonfirmasi layout & 0 overflow namun menemukan konflik warna pill yang lalu diperbaiki di `0c749fa`). Run `47075706140` (`0c749fa`) gagal di langkah internal `deploy-pages` (`No artifacts named "github-pages" were found`); commit dokumentasi memicu deploy ulang ke GitHub Pages.
+
 ## 3 Desember 2026 — Rilis Foto Profil Beranda Warga v1.6.39
 
 - Pengguna meminta agar lencana `SIM-LSP` (`.citizen-home-mark`) pada Beranda Warga difungsikan sebagai foto profil interaktif dengan preview ukuran besar dan ganti/hapus foto ala WhatsApp, sementara avatar kecil di header kanan atas tetap membuka **Data perangkat**.
