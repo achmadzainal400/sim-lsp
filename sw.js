@@ -1,6 +1,6 @@
 "use strict";
 
-const SHELL_CACHE = "simlsp-shell-v50";
+const SHELL_CACHE = "simlsp-shell-v51";
 const APP_SCOPE = self.registration.scope;
 const APP_URL = new URL("./", APP_SCOPE).href;
 const INDEX_URL = new URL("./index.html", APP_SCOPE).href;
@@ -59,18 +59,21 @@ self.addEventListener("fetch", function (event) {
   if (target.origin !== self.location.origin || !target.href.startsWith(APP_SCOPE)) return;
 
   if (request.mode === "navigate") {
+    const normalizedUrl = target.origin + target.pathname;
+    const isMainShell = normalizedUrl === APP_URL || normalizedUrl === INDEX_URL;
     event.respondWith(fetch(request).then(function (response) {
       if (!response.ok) return response;
       return caches.open(SHELL_CACHE).then(function (cache) {
-        return Promise.all([
-          cache.put(APP_URL, response.clone()),
-          cache.put(INDEX_URL, response.clone())
-        ]).catch(function () {}).then(function () { return response; });
+        const writes = isMainShell
+          ? [cache.put(APP_URL, response.clone()), cache.put(INDEX_URL, response.clone())]
+          : [cache.put(normalizedUrl, response.clone())];
+        return Promise.all(writes).catch(function () {}).then(function () { return response; });
       });
     }).catch(function () {
-      return caches.match(request)
-        .then(function (cached) { return cached || caches.match(APP_URL); })
-        .then(function (cached) { return cached || caches.match(INDEX_URL); });
+      return caches.match(normalizedUrl)
+        .then(function (cached) { return cached || caches.match(request); })
+        .then(function (cached) { return cached || (isMainShell ? caches.match(APP_URL) : undefined); })
+        .then(function (cached) { return cached || (isMainShell ? caches.match(INDEX_URL) : undefined); });
     }));
     return;
   }
