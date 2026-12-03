@@ -405,3 +405,18 @@
 .phase1-camera-foot{display:flex;justify-content:flex-end;gap:9px;padding:11px 17px calc(11px + env(safe-area-inset-bottom));border-top:1px solid #e8efed;background:#fff}
 .phase1-camera-foot .btn{min-width:112px;min-height:46px}
 @media(max-width:520px){.phase1-camera-dialog{width:calc(100vw - 14px);max-height:calc(100dvh - 14px);border-radius:14px}.phase1-camera-head{padding:11px 12px}.phase1-camera-body{gap:8px;padding:10px 12px}.phase1-camera-body video{max-height:58dvh}.phase1-camera-foot{gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom))}.phase1-camera-foot .btn{min-width:0;min-height:48px;flex:1;padding-inline:9px}}
+
+.phase1-citizen-avatar-btn{position:relative;padding:0;border:2px solid #c3dfd8;border-radius:50%;background:#dcefeb;overflow:visible;cursor:pointer;box-shadow:0 3px 10px #0d706a1a;transition:transform .12s ease,border-color .15s ease}
+.phase1-citizen-avatar-btn:hover{transform:translateY(-1px);border-color:var(--teal)}
+.phase1-citizen-avatar-btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.phase1-citizen-avatar{width:100%;height:100%;font-size:16px}
+.phase1-avatar-cam{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:20px;height:20px;border:2px solid #fff;border-radius:50%;background:var(--teal-dark);color:#fff;font-size:10px;line-height:1}
+.phase1-avatar-dialog{width:min(420px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:hidden;border:1px solid #b8d9d1;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 22px 60px #091d2566}
+.phase1-avatar-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.phase1-avatar-dialog::backdrop{background:#0b1f28c7;backdrop-filter:blur(2px)}
+.phase1-avatar-dialog-stage{display:grid;place-items:center;gap:12px;padding:24px 18px 18px;background:#0f2631}
+.phase1-avatar-preview-lg{width:min(240px,64vw);height:min(240px,64vw);font-size:64px;border:3px solid #ffffff30;box-shadow:0 12px 32px #0000004d}
+.phase1-avatar-dialog-status{min-height:18px;margin:0;color:#d6e7e4;font-size:11px;text-align:center}
+.phase1-avatar-dialog-foot{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e8efed;background:#fff}
+.phase1-avatar-dialog-foot .btn{flex:1;min-height:44px}
+@media(max-width:520px){.phase1-avatar-dialog{width:calc(100vw - 16px);border-radius:16px}.phase1-avatar-dialog-stage{padding:20px 14px 14px}.phase1-avatar-dialog-foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}}

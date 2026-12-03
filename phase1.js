@@ -605,17 +605,11 @@
     return finalBlob;
   }
 
-  async function phase1SaveAvatar(form) {
-    const fileInput = form.elements.namedItem("avatar");
-    const file = fileInput && fileInput.files && fileInput.files[0];
-    const status = document.getElementById("phase1AvatarStatus");
-    const button = form.querySelector('button[type="submit"]');
-    if (!file || !appSession) return;
+  async function phase1UploadAvatarFile(file, status, busyButtons, resetInput) {
+    if (!file || !appSession) return false;
+    const controls = (busyButtons || []).filter(Boolean);
+    controls.forEach(function (button) { button.disabled = true; });
     if (status) status.textContent = "Mengompresi foto…";
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Menyimpan…";
-    }
     try {
       const compressed = await phase1CompressAvatar(file);
       if (status) status.textContent = "Mengunggah " + (compressed.size / 1024).toFixed(0) + " KB…";
@@ -635,15 +629,25 @@
       userProfile = Object.assign({}, userProfile, saved.data);
       phase1AvatarUrlCache.delete(path);
       render();
+      if (resetInput) resetInput.value = "";
+      phase1RenderAvatarModal();
       toast("Foto profil berhasil disimpan.");
+      return true;
     } catch (error) {
       if (status) status.textContent = error && error.message ? error.message : "Foto profil gagal disimpan.";
-      if (button) {
-        button.disabled = false;
-        button.textContent = "Simpan foto";
-      }
-      return;
+      return false;
+    } finally {
+      controls.forEach(function (button) { button.disabled = false; });
     }
+  }
+
+  async function phase1SaveAvatar(form) {
+    const fileInput = form.elements.namedItem("avatar");
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    const status = document.getElementById("phase1AvatarStatus");
+    const button = form.querySelector('button[type="submit"]');
+    if (button) button.textContent = "Menyimpan…";
+    await phase1UploadAvatarFile(file, status, [button], fileInput);
     const nextButton = document.querySelector('#phase1AvatarForm button[type="submit"]');
     if (nextButton) {
       nextButton.disabled = false;
@@ -668,7 +672,67 @@
     const removed = await supabaseClient.storage.from("user-avatars").remove([path]);
     phase1AvatarUrlCache.delete(path);
     render();
+    phase1RenderAvatarModal();
     toast(removed.error ? "Foto dilepas dari profil. File lama akan dibersihkan kemudian." : "Foto profil dihapus.");
+  }
+
+  function phase1EnsureCitizenAvatarMark() {
+    if (currentView !== "dashboard" || !appSession || !userProfile) return;
+    const mark = document.querySelector("#content .citizen-home-intro .citizen-home-mark");
+    if (!mark || mark.tagName === "BUTTON") return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "citizen-home-mark phase1-citizen-avatar-btn";
+    button.setAttribute("data-p1-action", "openAvatarPreview");
+    button.setAttribute("aria-label", "Lihat atau ubah foto profil " + currentActor);
+    button.innerHTML = phase1AvatarMarkup(userProfile && userProfile.avatar_path, currentActor, "phase1-citizen-avatar") +
+      '<span class="phase1-avatar-cam" aria-hidden="true">📷</span>';
+    mark.replaceWith(button);
+  }
+
+  function phase1EnsureAvatarModal() {
+    let dialog = document.getElementById("phase1AvatarModal");
+    if (dialog) return dialog;
+    dialog = document.createElement("dialog");
+    dialog.id = "phase1AvatarModal";
+    dialog.className = "phase1-avatar-dialog";
+    dialog.setAttribute("aria-labelledby", "phase1AvatarModalTitle");
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) phase1CloseAvatarModal();
+    });
+    dialog.addEventListener("change", function (event) {
+      if (event.target.id !== "phase1AvatarModalInput") return;
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const status = document.getElementById("phase1AvatarModalStatus");
+      const buttons = Array.from(dialog.querySelectorAll(".phase1-avatar-dialog-foot button"));
+      void phase1UploadAvatarFile(file, status, buttons, input);
+    });
+    document.body.appendChild(dialog);
+    return dialog;
+  }
+
+  function phase1RenderAvatarModal() {
+    const dialog = document.getElementById("phase1AvatarModal");
+    if (!dialog || !userProfile) return;
+    const currentPath = userProfile && userProfile.avatar_path || "";
+    dialog.innerHTML = '<header class="phase1-camera-head"><div><small>FOTO PROFIL</small><h2 id="phase1AvatarModalTitle">' + esc(currentActor || "Profil") + '</h2></div><button type="button" class="icon-btn" data-p1-action="closeAvatarPreview" aria-label="Tutup pratinjau foto profil">×</button></header>' +
+      '<div class="phase1-avatar-dialog-stage">' + phase1AvatarMarkup(currentPath, currentActor, "phase1-avatar-preview-lg") + '<p id="phase1AvatarModalStatus" class="phase1-avatar-dialog-status" role="status" aria-live="polite">' + (currentPath ? "" : "Belum ada foto profil. Pilih foto untuk dipasang.") + '</p></div>' +
+      '<footer class="phase1-avatar-dialog-foot"><input id="phase1AvatarModalInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" class="btn" data-p1-action="pickAvatarPhoto">' + (currentPath ? "Ganti foto" : "Pasang foto") + '</button><button type="button" class="btn secondary" data-p1-action="removeAvatarModal" ' + (currentPath ? "" : "disabled") + '>Hapus foto</button></footer>';
+    void phase1HydrateAvatarImages(dialog);
+  }
+
+  function phase1OpenAvatarModal() {
+    if (!appSession || !userProfile) return;
+    const dialog = phase1EnsureAvatarModal();
+    phase1RenderAvatarModal();
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function phase1CloseAvatarModal() {
+    const dialog = document.getElementById("phase1AvatarModal");
+    if (dialog && dialog.open) dialog.close();
   }
 
   function phase1InfoAttachmentType(file) {
@@ -1532,6 +1596,7 @@
     phase1BaseRender();
     if (!authReady || !appSession || !userProfile) return;
     if (currentView === "dashboard") {
+      phase1EnsureCitizenAvatarMark();
       phase1RenderDashboardInfo();
     } else if (currentView === "info") {
       document.getElementById("content").innerHTML = phase1RenderInfo();
@@ -2037,6 +2102,13 @@
       if (actionName === "previousInfoCard") phase1MoveInfoCard(-1);
       else if (actionName === "openResponse") phase1OpenResponseDialog(id);
       else if (actionName === "closeResponse") phase1CloseResponseDialog();
+      else if (actionName === "openAvatarPreview") phase1OpenAvatarModal();
+      else if (actionName === "closeAvatarPreview") phase1CloseAvatarModal();
+      else if (actionName === "pickAvatarPhoto") {
+        const input = document.getElementById("phase1AvatarModalInput");
+        if (input) input.click();
+      }
+      else if (actionName === "removeAvatarModal") void phase1RemoveAvatar();
       else if (actionName === "nextInfoCard") phase1MoveInfoCard(1);
       else if (actionName === "openInfoCard") void phase1OpenInfoCard(id);
       else if (actionName === "backToInfoCards") { phase1InfoDetailId = ""; phase1RenderInfoList(); }
