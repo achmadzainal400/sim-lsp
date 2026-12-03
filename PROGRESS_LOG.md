@@ -2,6 +2,16 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 3 Desember 2026 — Rilis Foto Profil Beranda Warga v1.6.39
+
+- Pengguna meminta agar lencana `SIM-LSP` (`.citizen-home-mark`) pada Beranda Warga difungsikan sebagai foto profil interaktif dengan preview ukuran besar dan ganti/hapus foto ala WhatsApp, sementara avatar kecil di header kanan atas tetap membuka **Data perangkat**.
+- Perubahan pada commit `c510f6f`:
+  - `phase1.js`: mengekstrak helper bersama `phase1UploadAvatarFile` untuk `#phase1AvatarForm` dan modal baru; menambahkan `phase1EnsureCitizenAvatarMark` untuk mengganti `.citizen-home-mark` menjadi tombol avatar dengan ikon kamera; serta menambahkan modal pratinjau `#phase1AvatarModal` (`phase1OpenAvatarModal`, `phase1RenderAvatarModal`, `phase1CloseAvatarModal`) dengan tombol **Pasang foto / Ganti foto** dan **Hapus foto**.
+  - `phase1.css`: menambahkan gaya `.phase1-citizen-avatar-btn`, `.phase1-avatar-cam`, dan `.phase1-avatar-dialog` (desktop & ponsel).
+  - `index.html` & `sw.js`: menaikkan `APP_VERSION` ke `1.6.39` dan `SHELL_CACHE` ke `simlsp-shell-v53`.
+- Verifikasi lokal: `git diff --check` bersih, `node --check` pada `phase1.js` dan `sw.js` lulus, serta uji Edge *headless* (desktop `1366x768` & ponsel `390x844`) mengonfirmasi 0 exception, header avatar tetap `data-view="settings"`, modal preview terbuka/tertutup dengan tombol sesuai kondisi `avatar_path`, serta 0 overflow pada ponsel.
+- Deployment: GitHub Pages run `47070445412` sukses (`c510f6f`); pemeriksaan HTTP mengonfirmasi `v1.6.39`, `simlsp-shell-v53`, serta kode dan CSS baru aktif di situs live. Unggah/hapus foto nyata ke Storage pada sesi Warga belum dijalankan.
+
 ## 3 Desember 2026 — Rilis Tampilan Ringkas Profil Inventaris Area v1.6.38
 
 - Pengguna melaporkan tabel profil inventaris area (`div[aria-label="Tabel inventaris area"]`) pada `?view=assets` terlalu lebar dan sulit dibaca karena menampilkan 12 kolom sekaligus.
