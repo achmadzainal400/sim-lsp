@@ -754,15 +754,38 @@
     return '<div class="phase1-info-attachment" data-info-file-path="' + esc(post.attachment_path) + '"><span aria-hidden="true">↗</span><a href="#" data-info-file-link>' + esc(post.attachment_name || "Unduh lampiran") + '</a><small>' + esc(size ? (size / 1024).toFixed(0) + " KB" : "Lampiran") + '</small></div>';
   }
 
-  function phase1InfoPostMarkup(post, index) {
+  function phase1InfoTone(post) {
+    if (post && post.kind === "sop_link") return "sop";
+    const category = String(post && post.category || "Pengumuman");
+    return category === "Jadwal" ? "schedule" : category === "Pengumuman" ? "announcement" : "other";
+  }
+
+  function phase1InfoBadgesHtml(post) {
+    const isSopLink = post && post.kind === "sop_link";
+    const category = String(post && post.category || (isSopLink ? "SOP" : "Pengumuman"));
+    const label = isSopLink ? "SOP Madrasah" : category;
+    return '<span class="phase1-info-pills"><span class="phase1-info-card-kicker">' + esc(label) + '</span>' +
+      (post && post.pinned ? '<span class="phase1-info-pin-badge">📌 Disematkan</span>' : "") + '</span>';
+  }
+
+  function phase1InfoGridCardMarkup(post) {
     const isSopLink = post.kind === "sop_link";
-    const category = String(post.category || "Pengumuman");
-    const tone = isSopLink ? "sop" : category === "Jadwal" ? "schedule" : category === "Pengumuman" ? "announcement" : "other";
-    const layer = index;
-    const card = isSopLink
-      ? '<button type="button" class="phase1-info-card phase1-info-sop-card tone-' + tone + ' gradient-' + esc(post.gradient || "mint") + '" data-p1-action="openInfoCard" data-id="' + esc(post.id) + '" aria-label="Buka SOP ' + esc(post.title) + '"><span class="phase1-info-card-kicker">SOP MADRASAH</span><strong>' + esc(post.title) + '</strong><span class="phase1-info-card-link">Buka panduan <span aria-hidden="true">↗</span></span></button>'
-      : '<button type="button" class="phase1-info-card tone-' + tone + '" data-p1-action="openInfoCard" data-id="' + esc(post.id) + '" aria-label="Baca informasi ' + esc(post.title) + '"><span class="phase1-info-card-kicker">' + esc(category) + (post.pinned ? ' · DISEMATKAN' : "") + '</span><strong>' + esc(post.title) + '</strong><span class="phase1-info-card-excerpt">' + esc(String(post.body || "").slice(0, 190)) + '</span><span class="phase1-info-card-date">' + esc(dateText(post.created_at, true)) + '</span></button>';
-    return '<div class="phase1-info-stack-layer" data-layer="' + layer + '" ' + (layer ? 'aria-hidden="true" inert' : "") + '>' + card + '</div>';
+    const tone = phase1InfoTone(post);
+    const preview = isSopLink ? "Klik untuk membuka dokumen panduan SOP." : String(post.body || "").replace(/\s+/g, " ").trim();
+    const hasAttachment = !isSopLink && !!post.attachment_path;
+    const footerMeta = isSopLink
+      ? '<span class="phase1-info-card-link">Buka panduan <span aria-hidden="true">↗</span></span>'
+      : '<span class="phase1-info-grid-meta">' + (hasAttachment ? '<span class="phase1-info-attach-pill">📎 ' + esc(post.attachment_name || "Lampiran") + '</span>' : '<span>' + esc(post.by || "Sarpras/Admin") + '</span>') + '<span class="phase1-info-read-cue">Baca <span aria-hidden="true">→</span></span></span>';
+    const openAria = (isSopLink ? "Buka SOP " : "Baca informasi ") + post.title;
+    return '<article class="phase1-info-grid-card tone-' + tone + (isSopLink ? " is-sop gradient-" + esc(post.gradient || "mint") : "") + '">' +
+      '<button type="button" class="phase1-info-grid-open" data-p1-action="openInfoCard" data-id="' + esc(post.id) + '" aria-label="' + esc(openAria) + '">' +
+      '<div class="phase1-info-card-top">' + phase1InfoBadgesHtml(post) + '<span class="phase1-info-card-date">' + esc(dateText(post.created_at, false)) + '</span></div>' +
+      '<strong>' + esc(post.title) + '</strong>' +
+      '<span class="phase1-info-card-excerpt">' + esc(preview || "Buka untuk membaca selengkapnya") + '</span>' +
+      footerMeta +
+      '</button>' +
+      (isManager() ? '<div class="phase1-info-card-admin"><button type="button" class="btn secondary small" data-p1-action="editInfoPost" data-id="' + esc(post.id) + '">Edit</button><button type="button" class="btn danger small" data-p1-action="deleteInfoPost" data-id="' + esc(post.id) + '">Hapus</button></div>' : "") +
+      '</article>';
   }
 
   function phase1InfoEditorMarkup() {
@@ -793,18 +816,23 @@
       const selected = rows.find(function (post) { return post.id === phase1InfoDetailId; });
       if (selected && selected.kind === "info") {
         const author = selected.by || "Sarpras/Admin";
-        host.innerHTML = '<section class="phase1-info-detail"><button type="button" class="btn secondary small" data-p1-action="backToInfoCards">← Kembali ke kartu</button><div class="phase1-info-post-head"><div class="phase1-info-author">' + phase1AvatarMarkup(selected.avatar_path || "", author, "phase1-info-avatar") + '<span><strong>' + esc(author) + '</strong><small>' + esc(selected.role || "Sarpras/Admin") + ' · ' + esc(dateText(selected.created_at, true)) + '</small></span></div><span class="badge work">' + esc(selected.category || "Pengumuman") + '</span></div><h2>' + esc(selected.title) + '</h2><p class="phase1-info-body">' + esc(selected.body || "") + '</p>' + phase1AttachmentMarkup(selected) + (isManager() ? '<div class="phase1-info-actions"><button type="button" class="btn secondary small" data-p1-action="editInfoPost" data-id="' + esc(selected.id) + '">Edit posting</button><button type="button" class="btn danger small" data-p1-action="deleteInfoPost" data-id="' + esc(selected.id) + '">Hapus posting</button></div>' : "") + '</section>';
+        host.innerHTML = '<section class="phase1-info-detail"><div class="phase1-info-detail-nav"><button type="button" class="btn secondary small" data-p1-action="backToInfoCards">← Kembali</button>' + (isDashboard ? '<button type="button" class="btn ghost small" data-view="info">Buka semua info →</button>' : "") + '</div><div class="phase1-info-post-head"><div class="phase1-info-author">' + phase1AvatarMarkup(selected.avatar_path || "", author, "phase1-info-avatar") + '<span><strong>' + esc(author) + '</strong><small>' + esc(selected.role || "Sarpras/Admin") + ' · ' + esc(dateText(selected.created_at, true)) + '</small></span></div>' + phase1InfoBadgesHtml(selected) + '</div><h2>' + esc(selected.title) + '</h2><p class="phase1-info-body">' + esc(selected.body || "") + '</p>' + phase1AttachmentMarkup(selected) + (isManager() ? '<div class="phase1-info-actions"><button type="button" class="btn secondary small" data-p1-action="editInfoPost" data-id="' + esc(selected.id) + '">Edit posting</button><button type="button" class="btn danger small" data-p1-action="deleteInfoPost" data-id="' + esc(selected.id) + '">Hapus posting</button></div>' : "") + '</section>';
         void phase1HydrateAvatarImages(host);
         void phase1HydrateInfoLinks(host);
         return;
       }
       phase1InfoDetailId = "";
     }
+    if (isDashboard) {
+      const countText = document.getElementById("phase1DashboardInfoSub");
+      if (countText) countText.textContent = rows.length ? (rows.length + " info terbaru dari madrasah") : "Pengumuman dan pembaruan resmi madrasah";
+    }
     if (isDashboard && rows.length) {
       const post = rows[phase1InfoIndex];
       const category = String(post.category || (post.kind === "sop_link" ? "SOP" : "Pengumuman"));
-      const tone = post.kind === "sop_link" ? "sop" : category === "Jadwal" ? "schedule" : category === "Pengumuman" ? "announcement" : "other";
-      const preview = post.kind === "sop_link" ? "Buka panduan SOP" : String(post.body || "").replace(/\s+/g, " ").trim();
+      const tone = phase1InfoTone(post);
+      const preview = post.kind === "sop_link" ? "Buka panduan SOP resmi madrasah" : String(post.body || "").replace(/\s+/g, " ").trim();
+      const hasAttachment = post.kind !== "sop_link" && !!post.attachment_path;
       const dashboardPreviousButton = rows.length > 1
         ? '<button type="button" class="phase1-carousel-arrow phase1-dashboard-info-side-arrow" data-p1-action="previousInfoCard" aria-label="Info sebelumnya">‹</button>'
         : "";
@@ -814,15 +842,14 @@
       const dashboardPager = rows.length > 1
         ? '<div class="phase1-dashboard-info-controls"><span class="phase1-dashboard-info-pagination" role="status" aria-live="polite" aria-label="Info ' + (phase1InfoIndex + 1) + ' dari ' + rows.length + '"><span class="sr-only">Geser kartu atau gunakan tombol kiri dan kanan untuk melihat informasi lainnya. Info ' + (phase1InfoIndex + 1) + ' dari ' + rows.length + '.</span>' + rows.map(function (_, index) { return '<i class="' + (index === phase1InfoIndex ? "is-active" : "") + '" aria-hidden="true"></i>'; }).join("") + '</span></div>'
         : "";
-      host.innerHTML = '<div class="phase1-info-carousel phase1-dashboard-info-carousel" id="phase1InfoStack" aria-label="Info Madrasah"><div class="phase1-dashboard-info-current' + (rows.length > 1 ? ' has-navigation' : '') + '">' + dashboardPreviousButton + '<button type="button" class="phase1-info-card phase1-dashboard-info-card tone-' + tone + '" data-p1-action="openInfoCard" data-id="' + esc(post.id) + '" aria-label="Baca ' + esc(category) + ': ' + esc(post.title) + '"><span class="phase1-info-card-kicker">' + esc(category) + (post.pinned ? ' · DISEMATKAN' : "") + '</span><strong>' + esc(post.title) + '</strong><span class="phase1-info-card-excerpt">' + esc(preview || "Buka untuk membaca selengkapnya") + '</span></button>' + dashboardNextButton + '</div>' + dashboardPager + '</div>';
+      host.innerHTML = '<div class="phase1-info-carousel phase1-dashboard-info-carousel" id="phase1InfoStack" aria-label="Info Madrasah"><div class="phase1-dashboard-info-current' + (rows.length > 1 ? ' has-navigation' : '') + '">' + dashboardPreviousButton + '<button type="button" class="phase1-info-card phase1-dashboard-info-card tone-' + tone + '" data-p1-action="openInfoCard" data-id="' + esc(post.id) + '" aria-label="Baca ' + esc(category) + ': ' + esc(post.title) + '"><div class="phase1-info-card-top">' + phase1InfoBadgesHtml(post) + '<span class="phase1-info-card-date">' + esc(dateText(post.created_at, false)) + '</span></div><strong>' + esc(post.title) + '</strong><span class="phase1-info-card-excerpt">' + esc(preview || "Buka untuk membaca selengkapnya") + '</span><span class="phase1-dashboard-card-foot">' + (hasAttachment ? '<span class="phase1-info-attach-pill">📎 ' + esc(post.attachment_name || "Lampiran") + '</span>' : '<span></span>') + '<span class="phase1-info-read-cue">' + (post.kind === "sop_link" ? "Buka SOP ↗" : "Baca info →") + '</span></span></button>' + dashboardNextButton + '</div>' + dashboardPager + '</div>';
       phase1AttachInfoCarouselEvents();
       return;
     }
-    const available = rows.length ? Array.from({ length: Math.min(3, rows.length) }, function (_, index) { return rows[(phase1InfoIndex + index) % rows.length]; }) : [];
+    phase1StopInfoAutoPlay();
     host.innerHTML = rows.length
-      ? '<div class="phase1-info-carousel" id="phase1InfoStack" aria-label="Kartu informasi madrasah"><div class="phase1-info-stack">' + available.map(function (post, index) { return phase1InfoPostMarkup(post, index); }).join("") + '</div>' + (isManager() ? '<div class="phase1-info-card-admin"><button type="button" class="btn secondary small" data-p1-action="editInfoPost" data-id="' + esc(rows[phase1InfoIndex].id) + '">Edit kartu</button><button type="button" class="btn danger small" data-p1-action="deleteInfoPost" data-id="' + esc(rows[phase1InfoIndex].id) + '">Hapus kartu</button></div>' : "") + '<div class="phase1-info-carousel-controls"><button type="button" class="phase1-carousel-arrow" data-p1-action="previousInfoCard" aria-label="Kartu sebelumnya" ' + (rows.length < 2 ? "disabled" : "") + '>‹</button><span class="phase1-info-count" aria-live="off">' + (phase1InfoIndex + 1) + ' / ' + rows.length + '</span><button type="button" class="phase1-carousel-arrow" data-p1-action="nextInfoCard" aria-label="Kartu berikutnya" ' + (rows.length < 2 ? "disabled" : "") + '>›</button></div></div>'
-      : '<div class="empty"><div class="empty-ico">▣</div><strong>' + (phase1InfoPosts.length ? "Tidak ada informasi pada kategori ini" : "Belum ada informasi") + '</strong><span>Sarpras/Admin dapat menambahkan pengumuman atau jadwal.</span></div>';
-    if (rows.length) phase1AttachInfoCarouselEvents();
+      ? '<div class="phase1-info-grid">' + rows.map(phase1InfoGridCardMarkup).join("") + '</div>'
+      : '<div class="empty"><div class="empty-ico">▣</div><strong>' + (phase1InfoPosts.length ? "Tidak ada informasi pada kategori ini" : "Belum ada informasi") + '</strong><span>' + (isManager() ? "Gunakan form Tulis info madrasah di atas untuk membuat pengumuman." : "Pengumuman atau jadwal dari Sarpras/Admin akan tampil di sini.") + '</span></div>';
   }
 
   async function phase1HydrateInfoLinks(root) {
@@ -879,7 +906,7 @@
   }
 
   function phase1DashboardInfoMarkup() {
-    return '<section class="phase1-dashboard-info-board" aria-labelledby="phase1DashboardInfoHeading"><div class="phase1-dashboard-info-head"><h2 id="phase1DashboardInfoHeading">Info Madrasah</h2><button type="button" class="btn secondary small" data-view="info">Semua info</button></div><div id="phase1DashboardInfoPostList" class="phase1-info-post-list" aria-live="polite"></div></section>';
+    return '<section class="phase1-dashboard-info-board" aria-labelledby="phase1DashboardInfoHeading"><div class="phase1-dashboard-info-head"><div class="phase1-dashboard-info-title"><span class="phase1-dashboard-info-icon" aria-hidden="true">📢</span><div><h2 id="phase1DashboardInfoHeading">Info Madrasah</h2><p id="phase1DashboardInfoSub">Pengumuman dan pembaruan resmi madrasah</p></div></div><button type="button" class="btn secondary small" data-view="info">Semua info →</button></div><div id="phase1DashboardInfoPostList" class="phase1-info-post-list" aria-live="polite"></div></section>';
   }
 
   function phase1RenderDashboardInfo() {
@@ -1492,7 +1519,7 @@
       if (status) status.textContent = error && error.message ? error.message : "Informasi gagal disimpan.";
       if (button) {
         button.disabled = false;
-        button.textContent = prior ? "Simpan perubahan" : "Terbitkan informasi";
+        button.textContent = prior ? "Simpan perubahan" : "Terbitkan posting";
       }
       return;
     }
@@ -1504,7 +1531,11 @@
     await phase1LoadSops(false);
     phase1InfoEditingId = id;
     phase1InfoDetailId = "";
-    render();
+    if (currentView !== "info") {
+      navigateToView("info");
+    } else {
+      render();
+    }
     window.setTimeout(function () {
       const form = document.getElementById("phase1InfoForm");
       if (form) {
@@ -1512,7 +1543,7 @@
         const title = document.getElementById("phase1InfoTitle");
         if (title) title.focus({ preventScroll: true });
       }
-    }, 60);
+    }, 80);
   }
 
   async function phase1DeleteInfoPost(id) {
@@ -1528,6 +1559,8 @@
       await supabaseClient.storage.from("info-board-files").remove([post.attachment_path]);
       phase1InfoUrlCache.delete(post.attachment_path);
     }
+    if (phase1InfoDetailId === id) phase1InfoDetailId = "";
+    if (phase1InfoEditingId === id) phase1InfoEditingId = "";
     phase1InfoLoadedAt = 0;
     await phase1LoadInfo(true);
     toast("Informasi dihapus.");

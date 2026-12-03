@@ -420,3 +420,50 @@
 .phase1-avatar-dialog-foot{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e8efed;background:#fff}
 .phase1-avatar-dialog-foot .btn{flex:1;min-height:44px}
 @media(max-width:520px){.phase1-avatar-dialog{width:calc(100vw - 16px);border-radius:16px}.phase1-avatar-dialog-stage{padding:20px 14px 14px}.phase1-avatar-dialog-foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}}
+
+/* Info Madrasah redesign: prevent full-width badge stretch, crisp dashboard card, scannable grid */
+.phase1-dashboard-info-board{padding:14px 16px;border:1px solid #d2e6e0;border-radius:var(--radius);background:linear-gradient(145deg,#f8fcfb,#edf7f4);box-shadow:0 4px 14px #123d3808}
+.phase1-dashboard-info-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.phase1-dashboard-info-title{display:flex;align-items:center;gap:10px;min-width:0}
+.phase1-dashboard-info-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:#dff1ec;font-size:17px}
+.phase1-dashboard-info-title h2{margin:0;font-size:15px;line-height:1.25}
+.phase1-dashboard-info-title p{margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.3}
+.phase1-dashboard-info-head>.btn{min-height:40px;padding:7px 12px;border-radius:10px;white-space:nowrap}
+.phase1-dashboard-info-board .phase1-info-post-list{padding:11px 0 0}
+.phase1-dashboard-info-board .phase1-dashboard-info-card{display:grid;justify-items:stretch;gap:7px;padding:13px 14px 12px;border:1px solid #dce8e4;border-left:4px solid #0d706a;border-radius:14px;background:#fff;box-shadow:0 2px 8px #123d3808;transition:border-color .15s,box-shadow .15s,transform .15s}
+.phase1-dashboard-info-board .phase1-dashboard-info-card:hover{transform:translateY(-1px);border-color:#9dd0c4;box-shadow:0 8px 18px #123d3812}
+.phase1-dashboard-info-board .phase1-dashboard-info-card.tone-announcement{background:#fff;border-color:#e9decb;border-left-color:#c9720e}
+.phase1-dashboard-info-board .phase1-dashboard-info-card.tone-schedule{background:#fff;border-color:#d4e0f0;border-left-color:#2459a3}
+.phase1-dashboard-info-board .phase1-dashboard-info-card.tone-sop{background:#fff;border-color:#cde4dc;border-left-color:#0d706a}
+.phase1-dashboard-info-board .phase1-dashboard-info-card.tone-other{background:#fff;border-color:#dedbf0;border-left-color:#574fa3}
+.phase1-info-card-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;width:100%}
+.phase1-info-pills{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
+.phase1-info-card-kicker{width:fit-content;min-height:22px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.tone-announcement .phase1-info-card-kicker{background:#fff2dc;color:#8a4e08}
+.tone-schedule .phase1-info-card-kicker{background:#e7f0ff;color:#1f4b87}
+.tone-sop .phase1-info-card-kicker{background:#e1f4ee;color:#0b6259}
+.tone-other .phase1-info-card-kicker{background:#eeecfc;color:#473f85}
+.phase1-info-pin-badge{display:inline-flex;align-items:center;min-height:22px;padding:3px 8px;border-radius:999px;background:#f3f6f6;color:#4a5d64;font-size:10px;font-weight:750}
+.phase1-info-card-date{margin-top:0;color:var(--muted);font-size:11px;white-space:nowrap}
+.phase1-dashboard-info-board .phase1-dashboard-info-card>strong{font-size:15px;line-height:1.3;color:var(--ink)}
+.phase1-dashboard-info-board .phase1-dashboard-info-card .phase1-info-card-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.85em;white-space:normal;font-size:12px;line-height:1.45;color:#4d6269}
+.phase1-dashboard-card-foot,.phase1-info-grid-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:2px;font-size:11px;color:var(--muted)}
+.phase1-info-attach-pill{display:inline-flex;align-items:center;gap:4px;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:7px;background:#f2f6f5;color:#395259;font-size:10px;font-weight:700}
+.phase1-info-read-cue{margin-left:auto;color:var(--teal-dark);font-size:11px;font-weight:800;white-space:nowrap}
+.phase1-info-detail-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.phase1-info-detail-nav .btn{min-height:44px}
+.phase1-info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.phase1-info-grid-card{display:flex;flex-direction:column;border:1px solid #dce8e4;border-top:4px solid #0d706a;border-radius:16px;background:#fff;box-shadow:0 4px 14px #123d380a;overflow:hidden;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.phase1-info-grid-card:hover{transform:translateY(-2px);border-color:#a5d4ca;box-shadow:0 10px 22px #123d3814}
+.phase1-info-grid-card.tone-announcement{border-top-color:#c9720e}
+.phase1-info-grid-card.tone-schedule{border-top-color:#2459a3}
+.phase1-info-grid-card.tone-sop{border-top-color:#0d706a}
+.phase1-info-grid-card.tone-other{border-top-color:#574fa3}
+.phase1-info-grid-open{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:9px;width:100%;padding:16px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.phase1-info-grid-open:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
+.phase1-info-grid-open>strong{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.phase1-info-grid-open .phase1-info-card-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:4.65em;font-size:12px;line-height:1.55;color:#4d6269}
+.phase1-info-grid-open .phase1-info-card-link,.phase1-info-grid-open .phase1-info-grid-meta{margin-top:auto;padding-top:4px}
+.phase1-info-grid-card .phase1-info-card-admin{margin:0;padding:9px 14px 12px;border-top:1px solid #edf2f0;background:#fafcfb}
+.phase1-info-grid-card .phase1-info-card-admin .btn{min-height:38px}
+@media(max-width:520px){.phase1-dashboard-info-board{padding:11px 12px}.phase1-dashboard-info-icon{width:32px;height:32px;font-size:15px}.phase1-dashboard-info-title h2{font-size:14px}.phase1-dashboard-info-board .phase1-dashboard-info-card{padding:11px 12px}.phase1-dashboard-info-board .phase1-dashboard-info-card>strong{font-size:14px}.phase1-info-grid-card .phase1-info-card-admin .btn{flex:1;min-height:44px}}
