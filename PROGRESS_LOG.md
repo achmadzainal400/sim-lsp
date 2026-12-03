@@ -2,6 +2,17 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 3 Desember 2026 — Rilis Perbaikan Kelola Akun & Cache Service Worker v1.6.37
+
+- Pemeriksaan *read-only* pada seluruh tampilan situs live v1.6.36 (`index.html` 8 tampilan dan `SIM-LSP-Daftar.html`, desktop `1366x768` & ponsel `390x844`) mengonfirmasi 0 error console dan 0 horizontal overflow di aplikasi utama serta respons HTTP 200 pada seluruh endpoint utama, namun menemukan `Uncaught ReferenceError: openEdit is not defined` dan pemotongan sisi kanan tabel Kelola Akun pada `SIM-LSP-Daftar.html`, serta potensi penimpaan cache offline `APP_URL`/`INDEX_URL` oleh navigasi `SIM-LSP-Daftar.html` di `sw.js`.
+- Perbaikan pada commit `ec6e8e4`:
+  - `SIM-LSP-Daftar.html`: menambahkan `openEdit(userId)` agar tombol **Ubah** membuka `#editBox` (dengan role Pemilik Sistem tetap terkunci oleh `originalOwnerOpenEdit`) dan menambahkan `.card.is-wide` (`min(1080px, 100%)`) saat `showSection("accounts")` aktif.
+  - `sw.js`: membatasi penulisan cache `APP_URL`/`INDEX_URL` hanya untuk navigasi shell utama (`isMainShell`), sementara halaman terpisah seperti `SIM-LSP-Daftar.html` disimpan ke URL ternormalisasinya sendiri; `SHELL_CACHE` dinaikkan ke `simlsp-shell-v51`.
+  - `index.html`: `APP_VERSION` dinaikkan ke `1.6.37`.
+- Verifikasi lokal: `git diff --check` bersih, `node --check` pada `sw.js` dan blok `<script>` inline `index.html` serta `SIM-LSP-Daftar.html` lulus, uji unit Node VM `sw.js` mengonfirmasi `SIM-LSP-Daftar.html` tidak menimpa `APP_URL`/`INDEX_URL`, dan uji Edge *headless* dengan data sintetis mengonfirmasi 0 exception serta lebar tabel pas.
+- Deployment & verifikasi live: GitHub Pages run `47065108606` sukses (`ec6e8e4`). Pemeriksaan HTTP dan browser live mengonfirmasi `v1.6.37`/`simlsp-shell-v51`, 0 error console, tabel 7 kolom pas tanpa terpotong pada `1366x768` (`981.33px`), `#editBox` terbuka dan dibatalkan normal secara *read-only*, serta 0 overflow pada ponsel `390x844`.
+- Catatan peluncuran: pengguna melaporkan *soft launch* ke sekitar 30 akun warga sejak November berjalan lancar pada uji singkat peserta (`list-member-registry` mencatat 29 akun aktif). Uji akhir penerbitan ulang kode aktivasi (`SIM-028`) pascamigrasi menggunakan sesi Pemilik Sistem belum dijalankan dalam sesi ini (karena tidak ada mutasi data tanpa konfirmasi sasaran).
+
 ## 2 Desember 2026 — Perbaikan hak RPC audit kode aktivasi
 
 - Log Edge Function v25 menunjukkan permintaan penerbitan kode berhasil melewati pemeriksaan akun, lalu gagal saat RPC `simlsp_write_system_audit` mengembalikan 403 `Aksi pencatatan server tidak diizinkan.` Penyebabnya pemeriksaan klaim `request.jwt.claim.role = service_role` yang tidak sesuai untuk kredensial secret server baru.
