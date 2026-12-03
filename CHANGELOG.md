@@ -11,7 +11,7 @@ Arsip perubahan aplikasi disusun per bulan di folder [`CHANGELOG-ARSIP`](./CHANG
 
 ## Arsip
 
-- [Desember 2026 — Web v1.6.25–1.6.37](./CHANGELOG-ARSIP/2026-12.md)
+- [Desember 2026 — Web v1.6.25–1.6.38](./CHANGELOG-ARSIP/2026-12.md)
 - [November 2026 — Web v1.6.24](./CHANGELOG-ARSIP/2026-11.md)
 - [Oktober 2026](./CHANGELOG-ARSIP/2026-10.md)
 

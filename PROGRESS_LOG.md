@@ -2,6 +2,15 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 3 Desember 2026 — Rilis Tampilan Ringkas Profil Inventaris Area v1.6.38
+
+- Pengguna melaporkan tabel profil inventaris area (`div[aria-label="Tabel inventaris area"]`) pada `?view=assets` terlalu lebar dan sulit dibaca karena menampilkan 12 kolom sekaligus.
+- Perubahan pada commit `b9d224a`:
+  - `index.html`: mengubah dialog profil inventaris ke mode ringkas 5 kolom (4 untuk Warga) secara default (`Nama Aset` + ID, `Stok` angka & satuan, `Status & Kondisi`, `Keterangan & Tanggal`, `Aksi`), menambahkan tombol **Semua kolom** / **Tampilan ringkas** (`toggleAssetProfileColumns`), mempertahankan mode **Edit** sebaris penuh, menyesuaikan lebar dialog `.asset-profile-dialog` (`1180px` ringkas, `1600px` penuh), serta menaikkan `APP_VERSION` ke `1.6.38`.
+  - `sw.js`: menaikkan `SHELL_CACHE` ke `simlsp-shell-v52`.
+- Verifikasi lokal: `git diff --check` bersih, `node --check` pada `sw.js` dan 3 blok `<script>` inline `index.html` lulus, serta uji Edge *headless* dengan data sintetis mengonfirmasi 0 exception, mode ringkas muat tanpa scroll horizontal (`1163px`), mode `Semua kolom` & `Edit` menampilkan 12 kolom (21 input), dan 0 page-level overflow pada `390x844`.
+- Deployment & verifikasi live: GitHub Pages run `47068358230` sukses. Pemeriksaan HTTP dan browser live *read-only* pada `?view=assets` (`E PENCAK`) mengonfirmasi `v1.6.38`/`simlsp-shell-v52`, 0 error console, tabel ringkas muat penuh pada `1366x768` (`1163.33px <= 1178.67px`), toggle 12 kolom dan kembali bekerja normal, serta 0 page-level overflow pada `390x844`.
+
 ## 3 Desember 2026 — Rilis Perbaikan Kelola Akun & Cache Service Worker v1.6.37
 
 - Pemeriksaan *read-only* pada seluruh tampilan situs live v1.6.36 (`index.html` 8 tampilan dan `SIM-LSP-Daftar.html`, desktop `1366x768` & ponsel `390x844`) mengonfirmasi 0 error console dan 0 horizontal overflow di aplikasi utama serta respons HTTP 200 pada seluruh endpoint utama, namun menemukan `Uncaught ReferenceError: openEdit is not defined` dan pemotongan sisi kanan tabel Kelola Akun pada `SIM-LSP-Daftar.html`, serta potensi penimpaan cache offline `APP_URL`/`INDEX_URL` oleh navigasi `SIM-LSP-Daftar.html` di `sw.js`.
