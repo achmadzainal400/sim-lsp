@@ -2,6 +2,14 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 4 Desember 2026 — Rilis Peningkatan Panel Pemberitahuan v1.6.42
+
+- Pengguna menyoroti panel **Pemberitahuan** agar tetap mudah dipantau saat notifikasi menumpuk, terinspirasi dari pemberitahuan Facebook.
+- Perubahan pada commit `7626e31`:
+  - `phase1.js` & `phase1.css`: menambahkan filter **Semua** | **Belum dibaca (N)**, tombol **Tandai semua dibaca** (`phase1MarkAllNotificationsRead`), pengelompokan notifikasi per `report_id`/`report_code`/`info_post_id` dengan toggle `+N aktivitas sebelumnya`, tombol **✓ Tandai dibaca** per grup (`phase1MarkGroupRead`), penandaan otomatis seluruh notifikasi belum dibaca dalam grup saat item dibuka, pengelompokan waktu **Hari ini** / **Sebelumnya** (WIB), waktu relatif, ikon jenis, guard `phase1NotificationLoading` untuk mencegah polling ganda, perbaikan `composedPath()` pada listener klik luar agar interaksi di dalam panel tidak menutup popover saat re-render, serta paginasi **Muat lebih banyak** per 20 item.
+  - `index.html` & `sw.js`: menaikkan `APP_VERSION` ke `1.6.42` dan `SHELL_CACHE` ke `simlsp-shell-v56`.
+- Verifikasi lokal (`verify_notifications.mjs` pada Edge *headless* dengan 25 data sintetis): 0 exception, seluruh interaksi (buka popover, ekspansi grup, tab `Belum dibaca`, `✓ Tandai dibaca` grup, `Tandai semua dibaca`, `Muat lebih banyak` 19 → 24 grup) berjalan tanpa menutup popover, dan 0 overflow pada ponsel `390x844` (`panelWidth: 376`).
+
 ## 3 Desember 2026 — Rilis Perbaikan & Desain Ulang Info Madrasah v1.6.40–v1.6.41
 
 - Pengguna meminta penyempurnaan fungsi dan tampilan **Info Madrasah** (papan Dashboard yang menampilkan lencana kategori melebar 100% dan menu Informasi Madrasah).
