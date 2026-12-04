@@ -44,6 +44,12 @@
   let phase1UnreadCount = 0;
   let phase1NotificationError = "";
   let phase1NotificationTimer = null;
+  let phase1NotificationFilter = "all";
+  let phase1NotificationLimit = 20;
+  let phase1NotificationHasMore = false;
+  let phase1NotificationLoading = false;
+  let phase1NotificationBulkBusy = false;
+  const phase1NotificationExpandedGroups = new Set();
   let phase1InfoPosts = [];
   let phase1InfoLoadedAt = 0;
   let phase1InfoLoading = false;
@@ -138,7 +144,7 @@
       wrap = document.createElement("div");
       wrap.id = "phase1NotificationWrap";
       wrap.className = "phase1-notification-wrap";
-      wrap.innerHTML = '<button type="button" id="phase1NotificationBell" data-action="toggleNotifications" class="phase1-notification-bell" aria-haspopup="true" aria-expanded="false" aria-controls="phase1NotificationPanel"><span aria-hidden="true">🔔</span><span class="phase1-notification-label">Notifikasi</span><span id="phase1NotificationBadge" class="phase1-notification-badge" hidden></span></button><section id="phase1NotificationPanel" class="phase1-notification-panel" aria-label="Pemberitahuan" hidden><div class="phase1-notification-head"><strong>Pemberitahuan</strong><button type="button" class="btn secondary small" data-action="refreshNotifications">Muat ulang</button></div><div id="phase1NotificationList" aria-live="polite"><p class="small-note">Memuat pemberitahuan…</p></div></section>';
+      wrap.innerHTML = '<button type="button" id="phase1NotificationBell" data-action="toggleNotifications" class="phase1-notification-bell" aria-haspopup="true" aria-expanded="false" aria-controls="phase1NotificationPanel"><span aria-hidden="true">🔔</span><span class="phase1-notification-label">Notifikasi</span><span id="phase1NotificationBadge" class="phase1-notification-badge" hidden></span></button><section id="phase1NotificationPanel" class="phase1-notification-panel" aria-label="Pemberitahuan" hidden><div class="phase1-notification-head"><div class="phase1-notification-head-title"><strong>Pemberitahuan</strong><span id="phase1NotificationHeadCount" class="phase1-notification-head-count" hidden></span></div><div class="phase1-notification-head-actions"><button type="button" id="phase1MarkAllReadButton" class="btn ghost small" data-action="markAllNotificationsRead" disabled>Tandai semua dibaca</button><button type="button" class="btn secondary small phase1-notification-refresh" data-action="refreshNotifications" aria-label="Muat ulang pemberitahuan" title="Muat ulang">↻</button></div></div><div class="phase1-notification-tabs" role="tablist" aria-label="Filter pemberitahuan"><button type="button" role="tab" class="phase1-notification-tab" data-p1-action="setNotificationFilter" data-filter="all" aria-selected="true">Semua</button><button type="button" role="tab" class="phase1-notification-tab" data-p1-action="setNotificationFilter" data-filter="unread" aria-selected="false">Belum dibaca</button></div><div id="phase1NotificationList" class="phase1-notification-list" aria-live="polite"><p class="small-note">Memuat pemberitahuan…</p></div></section>';
       topControls.insertBefore(wrap, topControls.firstChild);
     }
 
@@ -153,50 +159,170 @@
     void phase1HydrateAvatarImages(topControls);
   }
 
-  function phase1NotificationMarkup(item) {
-    const when = dateText(item.created_at, true);
-    return '<button type="button" class="phase1-notification-item ' + (item.is_read ? "" : "unread") + '" data-notification-id="' + esc(item.id) + '"><span class="phase1-notification-dot" aria-hidden="true"></span><span class="phase1-notification-copy"><strong>' + esc(item.title) + '</strong><span>' + esc(item.body) + '</span><small>' + esc(when) + '</small></span></button>';
+  function phase1WibDateKey(iso) {
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date(iso));
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function phase1RelativeTime(iso) {
+    const ms = Date.parse(String(iso || ""));
+    if (!Number.isFinite(ms)) return dateText(iso, true);
+    const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (diffSec < 60) return "Baru saja";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return diffMin + " mnt lalu";
+    const diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) return diffHour + " jam lalu";
+    const diffDay = Math.floor(diffHour / 24);
+    if (diffDay === 1) return "Kemarin";
+    if (diffDay < 7) return diffDay + " hari lalu";
+    return dateText(iso, true);
+  }
+
+  function phase1NotificationIcon(item) {
+    const type = String(item && item.type || "");
+    if (type === "comment") return { icon: "💬", cls: "is-comment" };
+    if (type === "info") return { icon: "📢", cls: "is-info" };
+    return { icon: "📋", cls: "is-report" };
+  }
+
+  function phase1NotificationGroupKey(item) {
+    if (item && item.report_id) return "report:" + String(item.report_id);
+    if (item && item.report_code) return "code:" + String(item.report_code);
+    if (item && item.info_post_id) return "info:" + String(item.info_post_id);
+    return "single:" + String(item && item.id || "");
+  }
+
+  function phase1GroupNotifications(rows) {
+    const groups = [];
+    const byKey = new Map();
+    rows.forEach(function (item) {
+      if (phase1NotificationFilter === "unread" && item.is_read) return;
+      const key = phase1NotificationGroupKey(item);
+      let group = byKey.get(key);
+      if (!group) {
+        group = { key: key, items: [], unreadCount: 0, latest: item };
+        byKey.set(key, group);
+        groups.push(group);
+      }
+      group.items.push(item);
+      if (!item.is_read) group.unreadCount++;
+    });
+    return groups;
+  }
+
+  function phase1NotificationSubitemMarkup(item) {
+    const when = phase1RelativeTime(item.created_at);
+    const fullWhen = dateText(item.created_at, true);
+    const ico = phase1NotificationIcon(item);
+    return '<button type="button" class="phase1-notification-subitem ' + (item.is_read ? "" : "unread") + '" data-notification-id="' + esc(item.id) + '" title="' + esc(fullWhen) + '"><span class="phase1-notification-subico ' + ico.cls + '" aria-hidden="true">' + ico.icon + '</span><span class="phase1-notification-copy"><strong>' + esc(item.title) + '</strong><span>' + esc(item.body) + '</span><small>' + esc(when) + '</small></span>' + (item.is_read ? "" : '<span class="phase1-notification-dot" aria-hidden="true"></span>') + '</button>';
+  }
+
+  function phase1NotificationGroupMarkup(group) {
+    const item = group.latest;
+    const when = phase1RelativeTime(item.created_at);
+    const fullWhen = dateText(item.created_at, true);
+    const ico = phase1NotificationIcon(item);
+    const hasExtra = group.items.length > 1;
+    const isExpanded = hasExtra && phase1NotificationExpandedGroups.has(group.key);
+    const isUnread = group.unreadCount > 0;
+    const tools = (hasExtra || isUnread)
+      ? '<div class="phase1-notification-group-tools">' +
+        (hasExtra ? '<button type="button" class="phase1-notification-tool" data-p1-action="toggleNotificationGroup" data-group-key="' + esc(group.key) + '" aria-expanded="' + (isExpanded ? "true" : "false") + '">' + (isExpanded ? "Sembunyikan rincian" : ("+" + (group.items.length - 1) + " aktivitas sebelumnya")) + '</button>' : '<span></span>') +
+        (isUnread ? '<button type="button" class="phase1-notification-tool is-read-action" data-p1-action="markNotificationGroupRead" data-id="' + esc(item.id) + '">✓ Tandai dibaca</button>' : "") +
+        '</div>'
+      : "";
+    const subList = isExpanded
+      ? '<div class="phase1-notification-sublist">' + group.items.slice(1).map(phase1NotificationSubitemMarkup).join("") + '</div>'
+      : "";
+    return '<div class="phase1-notification-group ' + (isUnread ? "is-unread" : "") + '"><button type="button" class="phase1-notification-item ' + (isUnread ? "unread" : "") + '" data-notification-id="' + esc(item.id) + '" title="' + esc(fullWhen) + '"><span class="phase1-notification-ico ' + ico.cls + '" aria-hidden="true">' + ico.icon + '</span><span class="phase1-notification-copy"><strong>' + esc(item.title) + '</strong><span>' + esc(item.body) + '</span><small>' + esc(when) + '</small></span><span class="phase1-notification-dot" aria-hidden="true"></span></button>' + tools + subList + '</div>';
   }
 
   function phase1RenderNotifications() {
     const badgeNode = document.getElementById("phase1NotificationBadge");
     const bell = document.getElementById("phase1NotificationBell");
+    const headCount = document.getElementById("phase1NotificationHeadCount");
+    const markAllButton = document.getElementById("phase1MarkAllReadButton");
+    const tabs = Array.from(document.querySelectorAll('[data-p1-action="setNotificationFilter"]'));
     const list = document.getElementById("phase1NotificationList");
     if (badgeNode) {
       badgeNode.textContent = phase1UnreadCount > 99 ? "99+" : String(phase1UnreadCount);
       badgeNode.hidden = phase1UnreadCount <= 0;
     }
+    if (headCount) {
+      headCount.textContent = phase1UnreadCount > 0 ? (phase1UnreadCount + " baru") : "";
+      headCount.hidden = phase1UnreadCount <= 0;
+    }
+    if (markAllButton) {
+      markAllButton.disabled = phase1NotificationBulkBusy || phase1UnreadCount <= 0;
+      markAllButton.textContent = phase1NotificationBulkBusy ? "Menandai…" : "Tandai semua dibaca";
+    }
+    tabs.forEach(function (tab) {
+      const key = tab.getAttribute("data-filter");
+      const active = key === phase1NotificationFilter;
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.classList.toggle("is-active", active);
+      if (key === "unread") tab.textContent = phase1UnreadCount > 0 ? ("Belum dibaca (" + (phase1UnreadCount > 99 ? "99+" : phase1UnreadCount) + ")") : "Belum dibaca";
+    });
     if (bell) bell.setAttribute("aria-label", "Pemberitahuan, " + phase1UnreadCount + " belum dibaca");
     if (!list) return;
     if (phase1NotificationError) {
       list.innerHTML = '<p class="phase1-inline-error">' + esc(phase1NotificationError) + '</p>';
-    } else if (!phase1Notifications.length) {
-      list.innerHTML = '<p class="phase1-empty-note">Belum ada pemberitahuan.</p>';
-    } else {
-      list.innerHTML = phase1Notifications.map(phase1NotificationMarkup).join("");
-    }
-  }
-
-  async function phase1RefreshNotifications() {
-    if (!appSession || !supabaseClient) return;
-    const [latest, unread] = await Promise.all([
-      supabaseClient.from("simlsp_notifications")
-        .select("id,type,title,body,report_id,report_code,info_post_id,is_read,created_at")
-        .order("created_at", { ascending: false })
-        .limit(10),
-      supabaseClient.from("simlsp_notifications")
-        .select("id", { count: "exact", head: true })
-        .eq("is_read", false)
-    ]);
-    if (latest.error || unread.error) {
-      phase1NotificationError = "Pemberitahuan belum dapat dimuat. Periksa koneksi lalu coba lagi.";
-      phase1RenderNotifications();
       return;
     }
-    phase1NotificationError = "";
-    phase1Notifications = Array.isArray(latest.data) ? latest.data : [];
-    phase1UnreadCount = Number(unread.count || 0);
-    phase1RenderNotifications();
+    const groups = phase1GroupNotifications(phase1Notifications);
+    if (!groups.length) {
+      list.innerHTML = '<p class="phase1-empty-note">' + (phase1NotificationFilter === "unread" ? "Semua pemberitahuan sudah dibaca." : "Belum ada pemberitahuan.") + '</p>';
+      return;
+    }
+    const todayKey = phase1WibDateKey(new Date().toISOString());
+    const todayGroups = [];
+    const earlierGroups = [];
+    groups.forEach(function (group) {
+      if (todayKey && phase1WibDateKey(group.latest.created_at) === todayKey) todayGroups.push(group);
+      else earlierGroups.push(group);
+    });
+    let html = "";
+    if (todayGroups.length) html += '<div class="phase1-notification-section">Hari ini</div>' + todayGroups.map(phase1NotificationGroupMarkup).join("");
+    if (earlierGroups.length) html += '<div class="phase1-notification-section">' + (todayGroups.length ? "Sebelumnya" : "Riwayat pemberitahuan") + '</div>' + earlierGroups.map(phase1NotificationGroupMarkup).join("");
+    if (phase1NotificationHasMore) {
+      html += '<div class="phase1-notification-more"><button type="button" class="btn secondary small" data-p1-action="loadMoreNotifications"' + (phase1NotificationLoading ? " disabled" : "") + '>' + (phase1NotificationLoading ? "Memuat…" : "Muat lebih banyak") + '</button></div>';
+    }
+    list.innerHTML = html;
+  }
+
+  async function phase1RefreshNotifications(force) {
+    if (!appSession || !supabaseClient) return;
+    if (phase1NotificationLoading && !force) return;
+    phase1NotificationLoading = true;
+    try {
+      let query = supabaseClient.from("simlsp_notifications")
+        .select("id,type,title,body,report_id,report_code,info_post_id,is_read,created_at")
+        .order("created_at", { ascending: false })
+        .limit(phase1NotificationLimit + 1);
+      if (phase1NotificationFilter === "unread") query = query.eq("is_read", false);
+      const [latest, unread] = await Promise.all([
+        query,
+        supabaseClient.from("simlsp_notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("is_read", false)
+      ]);
+      if (latest.error || unread.error) {
+        phase1NotificationError = "Pemberitahuan belum dapat dimuat. Periksa koneksi lalu coba lagi.";
+        return;
+      }
+      phase1NotificationError = "";
+      const rows = Array.isArray(latest.data) ? latest.data : [];
+      phase1NotificationHasMore = rows.length > phase1NotificationLimit;
+      phase1Notifications = phase1NotificationHasMore ? rows.slice(0, phase1NotificationLimit) : rows;
+      phase1UnreadCount = Number(unread.count || 0);
+    } finally {
+      phase1NotificationLoading = false;
+      phase1RenderNotifications();
+    }
   }
 
   async function phase1SendPushEvent(eventKey) {
@@ -259,20 +385,64 @@
     void phase1RefreshNotifications();
   }
 
+  async function phase1MarkGroupRead(item) {
+    if (!item || !supabaseClient || !appSession) return false;
+    const key = phase1NotificationGroupKey(item);
+    const matches = function (candidate) { return phase1NotificationGroupKey(candidate) === key; };
+    const unreadLoaded = phase1Notifications.filter(function (candidate) { return matches(candidate) && !candidate.is_read; });
+    let query = supabaseClient.from("simlsp_notifications")
+      .update({ is_read: true })
+      .eq("user_id", appSession.user.id)
+      .eq("is_read", false);
+    if (item.report_id) query = query.eq("report_id", item.report_id);
+    else if (item.report_code) query = query.eq("report_code", item.report_code);
+    else if (item.info_post_id) query = query.eq("info_post_id", item.info_post_id);
+    else query = query.eq("id", item.id);
+    const update = await query.select("id");
+    if (update.error) {
+      toast("Pemberitahuan belum dapat ditandai dibaca.");
+      return false;
+    }
+    const updatedCount = Array.isArray(update.data) ? update.data.length : unreadLoaded.length;
+    phase1Notifications.forEach(function (candidate) {
+      if (matches(candidate)) candidate.is_read = true;
+    });
+    phase1UnreadCount = Math.max(0, phase1UnreadCount - Math.max(updatedCount, unreadLoaded.length));
+    phase1RenderNotifications();
+    return true;
+  }
+
+  async function phase1MarkAllNotificationsRead() {
+    if (!supabaseClient || !appSession || phase1NotificationBulkBusy || phase1UnreadCount <= 0) return;
+    phase1NotificationBulkBusy = true;
+    phase1RenderNotifications();
+    try {
+      const update = await supabaseClient.from("simlsp_notifications")
+        .update({ is_read: true })
+        .eq("user_id", appSession.user.id)
+        .eq("is_read", false);
+      if (update.error) {
+        toast("Pemberitahuan belum dapat ditandai semua dibaca.");
+        return;
+      }
+      phase1Notifications.forEach(function (item) { item.is_read = true; });
+      phase1UnreadCount = 0;
+      toast("Semua pemberitahuan ditandai sudah dibaca.");
+    } finally {
+      phase1NotificationBulkBusy = false;
+      phase1RenderNotifications();
+    }
+  }
+
   async function phase1OpenNotification(id) {
     const item = phase1Notifications.find(function (notification) { return notification.id === id; });
     if (!item || !supabaseClient || !appSession) return;
-    if (!item.is_read) {
-      const update = await supabaseClient.from("simlsp_notifications")
-        .update({ is_read: true })
-        .eq("id", item.id)
-        .eq("user_id", appSession.user.id);
-      if (update.error) {
-        toast("Pemberitahuan belum dapat ditandai dibaca.");
-      } else {
-        item.is_read = true;
-        phase1UnreadCount = Math.max(0, phase1UnreadCount - 1);
-      }
+    const key = phase1NotificationGroupKey(item);
+    const hasUnreadInGroup = phase1Notifications.some(function (candidate) {
+      return phase1NotificationGroupKey(candidate) === key && !candidate.is_read;
+    });
+    if (!item.is_read || hasUnreadInGroup) {
+      await phase1MarkGroupRead(item);
     }
     phase1CloseNotifications();
     phase1RenderNotifications();
@@ -2155,6 +2325,29 @@
       else if (actionName === "deleteSop") void phase1DeleteSop(id);
       else if (actionName === "deleteSopFile") void phase1DeleteSopFile(id);
       else if (actionName === "downloadSopOriginal") void phase1DownloadSopOriginal(id);
+      else if (actionName === "setNotificationFilter") {
+        const nextFilter = p1Action.getAttribute("data-filter") === "unread" ? "unread" : "all";
+        if (phase1NotificationFilter !== nextFilter) {
+          phase1NotificationFilter = nextFilter;
+          phase1NotificationLimit = 20;
+          phase1RenderNotifications();
+          void phase1RefreshNotifications(true);
+        }
+      } else if (actionName === "toggleNotificationGroup") {
+        const key = p1Action.getAttribute("data-group-key") || "";
+        if (key) {
+          if (phase1NotificationExpandedGroups.has(key)) phase1NotificationExpandedGroups.delete(key);
+          else phase1NotificationExpandedGroups.add(key);
+          phase1RenderNotifications();
+        }
+      } else if (actionName === "markNotificationGroupRead") {
+        const item = phase1Notifications.find(function (candidate) { return candidate.id === id; });
+        if (item) void phase1MarkGroupRead(item);
+      } else if (actionName === "loadMoreNotifications") {
+        phase1NotificationLimit += 20;
+        phase1RenderNotifications();
+        void phase1RefreshNotifications(true);
+      }
       else if (actionName === "toggleSopReplacement") {
         const panel = document.getElementById("phase1SopReplacePanel-" + id);
         if (panel) {
@@ -2170,7 +2363,9 @@
       if (name === "toggleNotifications") {
         phase1ToggleNotifications();
       } else if (name === "refreshNotifications") {
-        void phase1RefreshNotifications();
+        void phase1RefreshNotifications(true);
+      } else if (name === "markAllNotificationsRead") {
+        void phase1MarkAllNotificationsRead();
       } else if (name === "reloadAssignees") {
         phase1AssignableLoaded = false;
         void phase1LoadAssignableUsers(true);
@@ -2184,7 +2379,10 @@
 
   document.addEventListener("click", function (event) {
     const wrap = document.getElementById("phase1NotificationWrap");
-    if (!wrap || wrap.contains(event.target)) return;
+    if (!wrap) return;
+    const path = typeof event.composedPath === "function" ? event.composedPath() : null;
+    if (path ? path.includes(wrap) : wrap.contains(event.target)) return;
+    if (event.target && event.target.isConnected === false) return;
     phase1CloseNotifications();
   });
 
