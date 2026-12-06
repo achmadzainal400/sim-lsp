@@ -2,6 +2,13 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 6 Desember 2026 — Kontak WhatsApp untuk Lupa Kata Sandi v1.6.44
+
+- Tombol **Hubungi admin/sarpras** di bagian bantuan sandi membuka WhatsApp ke nomor yang ditentukan dan menyertakan username login setelah `trim()` atau placeholder `(SILAHKAN DI ISI)`.
+- Penjelasan reset email, submit login, dan tombol daftar warga dipertahankan. Versi web `1.6.44`; cache service worker `simlsp-shell-v58`.
+- Verifikasi lokal: template teks ter-encode termasuk baris baru dan fallback; tombol daftar tetap menaut ke halaman yang sama; sintaks inline JS dan SW serta `git diff --check` lulus.
+- Uji HP oleh pengguna masih diperlukan setelah publish.
+
 ## 6 Desember 2026 — Pemakaian Multi-Aset pada Tiket Perbaikan v1.6.43
 
 - Design Read: mengikuti komponen form SIM-LSP yang sudah ada dengan garis hijau-teal dan panel lembut; baris material rapat di desktop lalu bertumpuk di ponsel. Dials: ENERGY 1 / RHYTHM 1 / MOTION 1.
