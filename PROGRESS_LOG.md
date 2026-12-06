@@ -2,6 +2,15 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 6 Desember 2026 — Pemakaian Multi-Aset pada Tiket Perbaikan v1.6.43
+
+- Design Read: mengikuti komponen form SIM-LSP yang sudah ada dengan garis hijau-teal dan panel lembut; baris material rapat di desktop lalu bertumpuk di ponsel. Dials: ENERGY 1 / RHYTHM 1 / MOTION 1.
+- Mengganti field pemakaian tunggal dengan `report.assetUsages` dan transaksi `PEMAKAIAN_PENANGANAN` per baris; setiap transaksi menyimpan `usageLineId`.
+- Menambahkan validasi atomik pada level mutasi client: transaksi pemakaian lama disimulasikan rollback, semua baris diperiksa, lalu stok/transaksi/laporan diterapkan bersama. Sinkronisasi shared state tetap memakai pemeriksaan revisi Supabase yang sudah ada.
+- Menambahkan UI tambah/hapus material pada dialog hasil pekerjaan dan form tindakan lama, serta daftar baca-saja pada detail tiket warga. Tiket legacy tetap dibaca dari field tunggal.
+- Mengubah `index.html`, `phase1.js`, `phase1.css`, `sw.js`; versi web `1.6.43`, cache Service Worker `simlsp-shell-v57`. Tidak ada perubahan backend, migrasi SQL, atau APK.
+- Verifikasi lokal: `node --check` lolos untuk skrip inline `index.html`, `phase1.js`, `sw.js`, dan `asset-usage-picker.js`. Uji Node VM lolos untuk 8 kelompok kasus: stok multi-material, ID transaksi, edit/rollback, hapus baris, validasi atomik, duplikat/batas, migrasi legacy, hak Admin, dan hapus tiket. Edge headless mengklik tambah/hapus/pilih/jumlah/catatan, memastikan satuan master dan ringkasan warga tanpa kontrol edit; 0 exception dan 0 overflow pada 320, 360, 390, 480, 520, 600, 760, 768, 900, 1024, dan 1366 px. Status Pages/HTTP live menyusul push.
+
 ## 4 Desember 2026 — Rilis Peningkatan Panel Pemberitahuan v1.6.42
 
 - Pengguna menyoroti panel **Pemberitahuan** agar tetap mudah dipantau saat notifikasi menumpuk, terinspirasi dari pemberitahuan Facebook.

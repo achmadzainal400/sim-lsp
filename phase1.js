@@ -2077,10 +2077,7 @@
         report.assetConditionAfter = finalCondition;
         report.assetStatusAfter = finalStatus;
       }
-      const usageSelect = document.getElementById("assetUseId");
-      const usageQuantity = document.getElementById("assetUseQuantity");
-      const usageNote = document.getElementById("assetUseNote");
-      if (usageSelect && !saveReportAssetUsage(report, usageSelect.value, Number((usageQuantity || {}).value || 0), ((usageNote || {}).value || "").trim())) {
+      if (!saveReportAssetUsages(report, collectReportAssetUsageLines(document.getElementById("phase1ResponseDialog")))) {
         if (button) { button.disabled = false; button.textContent = "Simpan & tandai selesai"; }
         return;
       }
