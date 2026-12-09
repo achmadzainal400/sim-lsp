@@ -6,7 +6,7 @@
 - Verifikasi HTTP terhadap live v1.6.46 menemukan `saveDb()` langsung menyimpan ke `localStorage`, menjadwalkan RPC setelah debounce 350 ms, lalu handler menutup detail dan menampilkan sukses tanpa menunggu RPC. Refresh HP segera setelah klik dapat membatalkan timer; HP sempat menampilkan cache lokal sedangkan desktop mengambil laporan server yang belum terhapus. `mergeSharedArray()` lama juga dapat menghidupkan kembali hapusan pada konflik.
 - Kandidat lokal: versi web `1.6.47`, cache Service Worker `simlsp-shell-v61`. Hapus permanen hanya tersedia bagi Pemilik Sistem sesuai RPC; aksi memerlukan data bersama aktif, langsung menunggu RPC, menampilkan sukses hanya setelah tersimpan, dan memulihkan array laporan/aset/transaksi jika sync gagal. Merge tiga arah mempertahankan hapusan tanpa konflik dan menyimpan konflik hapus-vs-edit sebagai konflik.
 - Uji sintetis merge dan aksi `doAction`: 7 kasus merge (termasuk admin non-owner dan konflik) serta 4 skenario aksi (sukses menunggu RPC, kegagalan rollback, data bersama offline diblokir, non-owner diblokir) lulus. Syntax inline JavaScript, `phase1.js`, `sw.js`, dan `git diff --check` lulus.
-- Tidak ada data tiket produksi diakses/diubah. Deployment Pages dan cek HTTP live v1.6.47 masih menunggu.
+- Tidak ada data tiket produksi diakses/diubah. Commit `b3557e8` didorong ke `main`; Pages run `48262588376` sukses. HTTP live mengonfirmasi versi `1.6.47`, cache `simlsp-shell-v61`, dan status 200 pada file utama. Uji pengguna pada HP/desktop setelah rilis masih perlu dilakukan.
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
