@@ -1,0 +1,50 @@
+name: Deploy SIM-LSP report batch migration
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/migrations/20261209120000_simlsp_submit_report_batch.sql"
+      - ".github/workflows/deploy-report-batch-migration.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simlsp-report-batch-migration
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: lcfqhrziveksvxuldsfa
+      MIGRATION_NAME: 20261209120000_simlsp_submit_report_batch
+      MIGRATION_FILE: supabase/migrations/20261209120000_simlsp_submit_report_batch.sql
+    steps:
+      - name: Check out migration
+        uses: actions/checkout@v6
+
+      - name: Apply migration through Supabase Management API
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$SUPABASE_ACCESS_TOKEN" ]]; then
+            echo "Set the SUPABASE_ACCESS_TOKEN repository secret before applying database migrations." >&2
+            exit 1
+          fi
+
+          payload="$(jq -n --arg name "$MIGRATION_NAME" --rawfile query "$MIGRATION_FILE" '{name:$name,query:$query}')"
+          curl --fail --silent --show-error \
+            --request POST \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/migrations" \
+            --header "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data-binary "$payload"
+
+          applied="$(curl --fail --silent --show-error \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/migrations" \
+            --header "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}")"
+          jq -e --arg version "$MIGRATION_NAME" 'any(.[]; .version == $version)' <<<"$applied" >/dev/null
