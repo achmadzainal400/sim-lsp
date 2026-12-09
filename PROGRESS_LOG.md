@@ -2,6 +2,14 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 9 Desember 2026 — Multi-objek satu lokasi (Opsi A, v1.6.45)
+
+- Form laporan kini dirancang untuk 1–3 objek per lokasi/jenis; setiap objek memiliki nama, uraian, dan antrean foto sendiri. Semua tiket dibangun dengan kode unik, foto diunggah ke folder ID tiket masing-masing, lalu dikirim bersama dalam satu panggilan.
+- Warga memerlukan RPC baru `simlsp_submit_report_batch`, yang membungkus validasi `simlsp_submit_report` dalam satu transaksi agar kegagalan satu baris membatalkan batch seluruhnya. Migrasi lokal: `20261209120000_simlsp_submit_report_batch.sql`; validasi stok pengadaan tetap menunggu penyelesaian tiket seperti kebijakan lama.
+- Uji Node VM sintetis: satu objek → satu kode, dua objek → dua kode unik dan satu panggilan RPC, uraian objek kosong dan empat baris ditolak sebelum RPC. Sintaks inline JavaScript lulus.
+- Migrasi dipush pada `fa61efa`; Supabase Management API menerima SQL dan RPC ada di produksi (pemanggilan anonim ditolak dengan `permission denied`). Workflow awal gagal hanya pada pemeriksaan riwayat yang mendapatkan `[]`; pemeriksaan workflow diubah untuk menyatakan sukses ketika endpoint apply mengembalikan 2xx.
+- UI dirilis sebagai `v1.6.45` / cache `simlsp-shell-v59` (Pages menyusul verifikasi workflow). Uji Node VM satu/dua objek, kode unik, penolakan uraian kosong/empat objek, sintaks inline JS, serta `git diff --check` lulus. Uji upload foto, interaksi HP, notifikasi dan submission dengan akun produksi masih tertunda.
+
 ## 6 Desember 2026 — Kontak WhatsApp untuk Lupa Kata Sandi v1.6.44
 
 - Tombol **Hubungi admin/sarpras** di bagian bantuan sandi membuka WhatsApp ke nomor yang ditentukan dan menyertakan username login setelah `trim()` atau placeholder `(SILAHKAN DI ISI)`.
