@@ -2,6 +2,13 @@
 
 Catatan ini berisi tonggak dan status kerja yang bisa ditelusuri. Tambahkan entri terbaru di atas; sertakan commit jika tersedia.
 
+## 9 Desember 2026 — Disiapkan lokal: satu objek, banyak lokasi (belum dirilis)
+
+- Mode baru mendukung 1 objek pada 1–5 lokasi; setiap lokasi menjadi tiket tersendiri dengan uraian dan set foto bersama. Foto diunggah per tiket agar tiap tiket memiliki bukti sendiri.
+- Form saling menonaktifkan tambah lokasi dan tambah objek; validasi membatasi maksimal 5 lokasi, menolak lokasi duplikat case-insensitive setelah trim, dan mencegah kombinasi multi-objek + multi-lokasi. Mode multi-objek satu lokasi tetap berjalan.
+- Migrasi baru memperluas RPC `simlsp_submit_report_batch` dari maksimum 3 menjadi 5 dan memvalidasi pola/unit/jenis/prioritas batch di server. Workflow migration disesuaikan untuk memproses semua file SQL yang berubah.
+- Versi/cache kandidat `1.6.46` / `simlsp-shell-v60`. Belum dipush atau dideploy; pemeriksaan acceptance dan regresi masih berjalan. Uji submission, foto, notifikasi dan akun/HP produksi tetap diperlukan setelah rilis.
+
 ## 9 Desember 2026 — Multi-objek satu lokasi (Opsi A, v1.6.45)
 
 - Form laporan kini dirancang untuk 1–3 objek per lokasi/jenis; setiap objek memiliki nama, uraian, dan antrean foto sendiri. Semua tiket dibangun dengan kode unik, foto diunggah ke folder ID tiket masing-masing, lalu dikirim bersama dalam satu panggilan.
