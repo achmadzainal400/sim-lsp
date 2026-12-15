@@ -34,3 +34,5 @@ jobs:
       - name: Publish site
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: simlsp-pages-${{ github.run_id }}-${{ github.run_attempt }}
