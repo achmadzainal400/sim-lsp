@@ -1,6 +1,6 @@
 "use strict";
 
-const SHELL_CACHE = "simlsp-shell-v62";
+const SHELL_CACHE = "simlsp-shell-v64";
 const APP_SCOPE = self.registration.scope;
 const APP_URL = new URL("./", APP_SCOPE).href;
 const INDEX_URL = new URL("./index.html", APP_SCOPE).href;
@@ -9,6 +9,7 @@ const PRECACHE_URLS = [
   INDEX_URL,
   new URL("./manifest.webmanifest", APP_SCOPE).href,
   new URL("./phase1.js", APP_SCOPE).href,
+  new URL("./vendor/heic2any.min.js", APP_SCOPE).href,
   new URL("./phase1.css", APP_SCOPE).href,
   new URL("./report-merge.js", APP_SCOPE).href,
   new URL("./report-merge.css", APP_SCOPE).href,

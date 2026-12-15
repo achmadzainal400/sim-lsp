@@ -6,6 +6,7 @@
 
   const PHASE1_COMMENT_LIMIT = 800;
   const PHASE1_AVATAR_LIMIT = 150 * 1024;
+  let phase1HeicDecoderPromise = null;
   const PHASE1_INFO_FILE_LIMIT = 10 * 1024 * 1024;
   const PHASE1_SOP_MAX_ROWS = 501;
   const PHASE1_SOP_MAX_COLUMNS = 30;
@@ -721,7 +722,7 @@
 
   function phase1ProfileCard() {
     const currentPath = userProfile && userProfile.avatar_path || "";
-    return '<section class="card phase1-profile-card" aria-labelledby="phase1ProfileHeading"><div><span class="stat-icon" aria-hidden="true">◉</span><h2 id="phase1ProfileHeading">Foto profil</h2>' + (isManager() ? '<p>Foto ini tampil di header, daftar akun, dan diskusi tiket. Gambar diperkecil menjadi JPEG maksimal 256 × 256 piksel dan sekitar 150 KB.</p>' : '') + '</div><div class="phase1-profile-editor">' + phase1AvatarMarkup(currentPath, currentActor, "phase1-profile-preview") + '<form id="phase1AvatarForm"><label class="field"><span class="field-label">Pilih foto profil</span><input id="phase1AvatarFile" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required></label><div class="phase1-profile-actions"><button class="btn small" type="submit">Simpan foto</button><button class="btn secondary small" type="button" data-action="removeAvatar" ' + (currentPath ? "" : "disabled") + '>Hapus foto</button></div><p id="phase1AvatarStatus" class="small-note" role="status" aria-live="polite"></p></form></div></section>';
+    return '<section class="card phase1-profile-card" aria-labelledby="phase1ProfileHeading"><div><span class="stat-icon" aria-hidden="true">◉</span><h2 id="phase1ProfileHeading">Foto profil</h2>' + (isManager() ? '<p>Foto ini tampil di header, daftar akun, dan diskusi tiket. Gambar diperkecil menjadi JPEG maksimal 256 × 256 piksel dan sekitar 150 KB.</p>' : '') + '</div><div class="phase1-profile-editor">' + phase1AvatarMarkup(currentPath, currentActor, "phase1-profile-preview") + '<form id="phase1AvatarForm"><label class="field"><span class="field-label">Pilih foto profil</span><input id="phase1AvatarFile" name="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" required></label><div class="phase1-profile-actions"><button class="btn small" type="submit">Simpan foto</button><button class="btn secondary small" type="button" data-action="removeAvatar" ' + (currentPath ? "" : "disabled") + '>Hapus foto</button></div><p id="phase1AvatarStatus" class="small-note" role="status" aria-live="polite"></p></form></div></section>';
   }
 
   async function phase1ImageFromFile(file) {
@@ -742,6 +743,7 @@
   }
 
   async function phase1CompressAvatar(file) {
+    file = await phase1NormalizeUploadImage(file);
     if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Gunakan gambar JPG, PNG, atau WebP.");
     const image = await phase1ImageFromFile(file);
     let maxSide = 256;
@@ -889,7 +891,7 @@
     const currentPath = userProfile && userProfile.avatar_path || "";
     dialog.innerHTML = '<header class="phase1-camera-head"><div><small>FOTO PROFIL</small><h2 id="phase1AvatarModalTitle">' + esc(currentActor || "Profil") + '</h2></div><button type="button" class="icon-btn" data-p1-action="closeAvatarPreview" aria-label="Tutup pratinjau foto profil">×</button></header>' +
       '<div class="phase1-avatar-dialog-stage">' + phase1AvatarMarkup(currentPath, currentActor, "phase1-avatar-preview-lg") + '<p id="phase1AvatarModalStatus" class="phase1-avatar-dialog-status" role="status" aria-live="polite">' + (currentPath ? "" : "Belum ada foto profil. Pilih foto untuk dipasang.") + '</p></div>' +
-      '<footer class="phase1-avatar-dialog-foot"><input id="phase1AvatarModalInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" class="btn" data-p1-action="pickAvatarPhoto">' + (currentPath ? "Ganti foto" : "Pasang foto") + '</button><button type="button" class="btn secondary" data-p1-action="removeAvatarModal" ' + (currentPath ? "" : "disabled") + '>Hapus foto</button></footer>';
+      '<footer class="phase1-avatar-dialog-foot"><input id="phase1AvatarModalInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden><button type="button" class="btn" data-p1-action="pickAvatarPhoto">' + (currentPath ? "Ganti foto" : "Pasang foto") + '</button><button type="button" class="btn secondary" data-p1-action="removeAvatarModal" ' + (currentPath ? "" : "disabled") + '>Hapus foto</button></footer>';
     void phase1HydrateAvatarImages(dialog);
   }
 
@@ -2549,26 +2551,81 @@
     });
   }
 
-  async function phase1NormalizeCameraPhoto(file) {
+  async function phase1IsHeicFile(file) {
     const type = String(file && file.type || "").toLowerCase();
-    if (["image/jpeg", "image/png", "image/webp"].includes(type)) return file;
-    if (!["image/heic", "image/heif"].includes(type)) throw new Error("Gunakan foto JPG, PNG, WebP, atau HEIC/HEIF.");
-    const image = await phase1CameraImage(file);
-    const scale = Math.min(1, 1200 / Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round((image.naturalWidth || image.width) * scale));
-    canvas.height = Math.max(1, Math.round((image.naturalHeight || image.height) * scale));
-    const context = canvas.getContext("2d", { alpha: false });
-    if (!context) throw new Error("Peramban tidak dapat mengolah foto.");
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise(function (resolve) { canvas.toBlob(resolve, "image/jpeg", 0.9); });
-    canvas.width = 0;
-    canvas.height = 0;
-    if (!blob) throw new Error("Konversi foto gagal. Coba ambil ulang sebagai JPG.");
-    return new File([blob], String(file.name || "foto").replace(/[.][^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    const name = String(file && file.name || "").toLowerCase();
+    if (["image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"].includes(type) || /\.(heic|heif)$/.test(name)) return true;
+    if (!file || !file.slice || !file.size) return false;
+    try {
+      const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+      const box = String.fromCharCode.apply(null, Array.from(bytes.slice(4, 8)));
+      const brands = [bytes.slice(8, 12)];
+      for (let offset = 16; offset + 4 <= bytes.length; offset += 4) brands.push(bytes.slice(offset, offset + 4));
+      return box === "ftyp" && brands.some(function (brandBytes) {
+        return /^(heic|heix|hevc|hevx|mif1|msf1|heif|heis|hevm)$/i.test(String.fromCharCode.apply(null, Array.from(brandBytes)));
+      });
+    } catch (error) { return false; }
   }
+
+  function phase1LoadHeicDecoder() {
+    if (typeof window.heic2any === "function") return Promise.resolve(window.heic2any);
+    if (phase1HeicDecoderPromise) return phase1HeicDecoderPromise;
+    phase1HeicDecoderPromise = new Promise(function (resolve, reject) {
+      const script = document.createElement("script");
+      script.src = new URL("./vendor/heic2any.min.js", document.baseURI).href;
+      script.async = true;
+      script.onload = function () {
+        if (typeof window.heic2any === "function") resolve(window.heic2any);
+        else reject(new Error("Konverter HEIC tidak dapat dimuat."));
+      };
+      script.onerror = function () { reject(new Error("Konverter HEIC tidak tersedia. Periksa koneksi, lalu coba lagi.")); };
+      document.head.appendChild(script);
+    }).catch(function (error) {
+      phase1HeicDecoderPromise = null;
+      throw error;
+    });
+    return phase1HeicDecoderPromise;
+  }
+
+  async function phase1NormalizeUploadImage(file) {
+    if (!file) throw new Error("Pilih file foto terlebih dahulu.");
+    if (!(await phase1IsHeicFile(file))) return file;
+    try {
+      const image = await phase1CameraImage(file);
+      const width = image.naturalWidth || image.width;
+      const height = image.naturalHeight || image.height;
+      const scale = Math.min(1, 1600 / Math.max(width, height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const context = canvas.getContext("2d", { alpha: false });
+      if (context) {
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const nativeBlob = await new Promise(function (resolve) { canvas.toBlob(resolve, "image/jpeg", 0.9); });
+        canvas.width = 0;
+        canvas.height = 0;
+        if (nativeBlob && nativeBlob.size) {
+          const name = String(file.name || "foto").replace(/\.[^.]+$/, "") || "foto";
+          return new File([nativeBlob], name + ".jpg", { type: "image/jpeg", lastModified: file.lastModified || Date.now() });
+        }
+      }
+    } catch (nativeError) { /* Browser-native HEIC decode is optional; use the bundled decoder below. */ }
+    try {
+      const convert = await phase1LoadHeicDecoder();
+      const converted = await convert({ blob: file, toType: "image/jpeg", quality: 0.9 });
+      const blob = Array.isArray(converted) ? converted[0] : converted;
+      if (!(blob instanceof Blob) || !blob.size) throw new Error("Hasil konversi kosong.");
+      const baseName = String(file.name || "foto").replace(/\.[^.]+$/, "") || "foto";
+      return new File([blob], baseName + ".jpg", { type: "image/jpeg", lastModified: file.lastModified || Date.now() });
+    } catch (error) {
+      const detail = error && error.message ? " (" + error.message + ")" : "";
+      throw new Error("Foto HEIC/HEIF dari iPhone tidak dapat dikonversi di browser ini. Coba pilih ulang foto atau simpan salinannya sebagai JPG." + detail);
+    }
+  }
+
+  async function phase1NormalizeCameraPhoto(file) { return phase1NormalizeUploadImage(file); }
 
   let phase1CameraDialog = null;
   let phase1CameraStream = null;
@@ -2681,9 +2738,15 @@
       const targetId = phase1CameraTargetId;
       phase1StopInlineCamera();
       dialog.close();
-      const handler = targetId === "reportPhotos" ? window.handleReportPhotosChange : window.handleWorkPhotosChange;
+      const objectInput = targetId.indexOf("reportObjectPhoto_") === 0 ? document.getElementById(targetId) : null;
+      const handler = objectInput ? window.handleReportObjectPhotosChange : (targetId === "reportPhotos" ? window.handleReportPhotosChange : window.handleWorkPhotosChange);
       if (typeof handler !== "function") throw new Error("Form foto belum siap. Muat ulang lalu coba lagi.");
-      await handler({ files: [file], value: "", disabled: false });
+      if (objectInput) {
+        const row = objectInput.closest("[data-report-object-row]");
+        await handler({ files: [file], value: "", disabled: false, closest: function () { return row; } });
+      } else {
+        await handler({ files: [file], value: "", disabled: false });
+      }
     } catch (error) {
       capture.disabled = false;
       if (dialog.open && status) status.textContent = error && error.message || "Foto kamera gagal diproses.";
@@ -2718,11 +2781,15 @@
         return;
       }
       const files = Array.from(target.files || []);
-      if (!files.some(function (file) { return ["image/heic", "image/heif"].includes(String(file.type || "").toLowerCase()); })) return;
+      if (!files.some(function (file) { return ["image/heic", "image/heif"].includes(String(file.type || "").toLowerCase()) || /\.(heic|heif)$/i.test(String(file.name || "")); })) return;
       event.stopImmediatePropagation();
       target.value = "";
       target.disabled = true;
-      Promise.all(files.map(phase1NormalizeCameraPhoto)).then(function (normalized) {
+      (async function () {
+        const normalized = [];
+        for (const file of files) normalized.push(await phase1NormalizeCameraPhoto(file));
+        return normalized;
+      })().then(function (normalized) {
         const transfer = new DataTransfer();
         normalized.forEach(function (file) { transfer.items.add(file); });
         target.files = transfer.files;
@@ -2731,14 +2798,18 @@
         target.dispatchEvent(new Event("change", { bubbles: true }));
       }).catch(function (error) {
         target.disabled = false;
-        toast(error && error.message || "Foto gagal diproses.");
+        toast(error && error.message || "Foto HEIC/HEIF gagal dikonversi. Coba pilih foto JPG.");
       });
     }, true);
   }
 
   function phase1InstallCameraControls() {
-    phase1AddCameraControl("reportPhotos", "reportCamera", "📷 Ambil foto", "🖼️ Pilih dari HP");
-    phase1AddCameraControl("workPhotos", "workCamera", "📷 Ambil foto hasil", "🖼️ Pilih dari HP");
+    phase1AddCameraControl("reportPhotos", "reportCamera", "📷 Ambil foto", "🖼️ Pilih dari galeri");
+    phase1AddCameraControl("workPhotos", "workCamera", "📷 Ambil foto hasil", "🖼️ Pilih dari galeri");
+    document.querySelectorAll("[data-object-photo]").forEach(function (input) {
+      if (!input.id) return;
+      phase1AddCameraControl(input.id, input.id + "Camera", "📷 Ambil foto", "🖼️ Pilih dari galeri");
+    });
   }
 
   phase1InstallCameraControls();
@@ -2749,4 +2820,5 @@
     if (isManager()) void phase1LoadAssignableUsers(false);
   }
   window.phase1RefreshNotifications = phase1RefreshNotifications;
+  window.phase1NormalizeUploadImage = phase1NormalizeUploadImage;
 })();
