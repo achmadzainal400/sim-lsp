@@ -1,5 +1,13 @@
 # Log Kemajuan SIM-LSP
 
+## 15 Desember 2026 — Rilis Web v1.6.50: foto HEIC/HEIF laporan dan profil
+
+- `index.html` dan `phase1.js`: alur foto laporan dan foto profil menormalisasi HEIC/HEIF ke JPEG melalui decoder browser dengan fallback `heic2any` yang dibundel lokal. Foto laporan tetap menawarkan **Ambil foto** / **Pilih dari galeri**, batas tiga foto per objek, kompresi client-side, syarat foto Perbaikan/Pengaduan, dan upload Storage JPEG.
+- `sw.js`: cache dinaikkan ke `simlsp-shell-v64`; bundle HEIC sekitar 1.35 MB diprecache untuk pemakaian PWA offline. Decoder berlisensi MIT disertai file lisensi.
+- Uji lokal: sintaks semua inline script dan modul lolos; VM harness memeriksa JPEG passthrough, konversi sintetis file HEIC berbasis ekstensi/signature, lazy-load satu kali, output JPEG dan integrasi laporan/profil. `git diff --check` bersih. Ini bukan decode file iPhone nyata.
+- Commit `724a39f` dipush ke `main`; GitHub Pages run `49546050812` sukses. HTTP live memberi 200 pada `index.html`, `sw.js`, dan decoder; app/cache live `v1.6.50`/`simlsp-shell-v64`.
+- Pengguna akan menguji iPhone pada 16 Desember. Safari/PWA iOS, foto kamera iPhone, galeri Foto/Koleksi, foto profil, serta preview dan upload Storage nyata masih perlu diverifikasi. Tidak ada foto/tiket production atau XLSX inventaris yang diubah.
+
 ## 9 Desember 2026 — Kandidat Web v1.6.47: perbaikan sinkronisasi hapus laporan
 
 - Gejala pengguna: beberapa laporan yang dihapus dari HP kembali setelah desktop memuat ulang; kedua perangkat menggunakan akun Pemilik Sistem.
